@@ -4,7 +4,7 @@ The frames of the page "Catalog window" in the [Figma file](https://www.figma.co
 
 A link opens the frame. The text of a link is the node id to pass to a Figma tool together with the file key `6kv8BFiELyQpeqB5UZDx2S`.
 
-Every screen shows the catalog of `samples/design-system`. "To get it" is what to do in `./gradlew -p samples/design-system kstageRun` to see the same thing in the running catalog; the theme follows the system's.
+Every screen shows the catalog of `samples/design-system`. "To get it" is what to do in `./gradlew -p samples/design-system uilensRun` to see the same thing in the running catalog; the theme follows the system's.
 
 | # | Screen | Light | Dark | Story |
 | --- | --- | --- | --- | --- |

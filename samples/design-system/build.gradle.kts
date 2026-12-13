@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version libs.versions.kotlin
     id("org.jetbrains.compose") version libs.versions.compose
     // No version: the plugin comes from the build included in settings.gradle.kts.
-    id("pyrlyn.kstage")
+    id("io.github.uilens.kmp")
 }
 
 kotlin {
@@ -38,11 +38,11 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
-            // The off-screen renderer that kstageIndex uses and the catalog as the window shows it:
+            // The off-screen renderer that uilensIndex uses and the catalog as the window shows it:
             // one test renders the stories with the first, another uses them through the second.
-            implementation("pyrlyn.kstage:kstage-desktop")
+            implementation("io.github.uilens.kmp:uilens-desktop")
             // The manager on its own, for the test that times a change.
-            implementation("pyrlyn.kstage:kstage-manager")
+            implementation("io.github.uilens.kmp:uilens-manager")
             implementation(libs.compose.ui.test)
         }
     }
@@ -53,10 +53,10 @@ tasks.matching { it.name == "checkComposeUiTestConfigurationForWasmJs" }.configu
     enabled = false
 }
 
-// The UI tests of kstage-manager drive the manager on a copy of this sample's index. A test here
+// The UI tests of uilens-manager drive the manager on a copy of this sample's index. A test here
 // compares the copy with the real thing, so the two cannot part.
 tasks.named<Test>("jvmTest") {
-    val copy = layout.projectDirectory.file("../../kstage-manager/src/jvmTest/resources/sample-index.json")
+    val copy = layout.projectDirectory.file("../../uilens-manager/src/jvmTest/resources/sample-index.json")
     inputs.file(copy).withPropertyName("managerTestIndex").withPathSensitivity(PathSensitivity.NONE)
-    systemProperty("kstage.managerTestIndex", copy.asFile.path)
+    systemProperty("uilens.managerTestIndex", copy.asFile.path)
 }

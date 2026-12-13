@@ -1,6 +1,6 @@
 # T1.10. Done
 
-PR: https://github.com/pyrlyn/kstage/pull/12
+PR: https://github.com/uilens/uilens-kmp/pull/12
 
 ## What was done
 
@@ -11,7 +11,7 @@ PR: https://github.com/pyrlyn/kstage/pull/12
   - zoom, from 25% to 400% in nine steps; a click on the number goes back to 100%.
 - `CanvasSettings` holds them and `CanvasState` keeps them for each story apart. They are view state of the manager: a story does not see them and its args do not change with them. `ManagerState` owns the state and writes it to the `ManagerStore` with the rest, so the next run shows each story as the last one left it.
 - The actions panel under the canvas lists what the story on show reported through its actions: the call as code would write it (`onPick("red", 40)`), with its number in the log, the last call on top. "Clear" drops the calls of that story.
-- `ActionLog.clear(story)` in `kstage-runtime` drops the calls of one story and keeps the others.
+- `ActionLog.clear(story)` in `uilens-runtime` drops the calls of one story and keeps the others.
 - `ManagerShell` now takes the host the stories run in, in place of a function that gave the args of a story: both panels read from it. A client without one has the canvas and its toolbar, and no panels.
 
 ## Where this differs from the task
@@ -28,10 +28,10 @@ PR: https://github.com/pyrlyn/kstage/pull/12
 - `./gradlew build` on macOS: every target compiles with warnings as errors, ktlint and detekt pass, the tests pass on the JVM, in the browser (wasmJs) and on the iOS simulator.
 - `CanvasTest`, 12 UI tests that read the canvas back as pixels and the story as bounds: each background is behind the story; a typed colour is applied and text that is not a colour is reported and changes nothing; the grid has a line every step, at another step after one is picked, at twice the distance at 200%, and on a dark background; each position puts the story at that edge; zoom doubles and halves the story, stops at its ends and goes back on a click; the settings of one story are not those of another; a click in a story adds rows with the name, the arguments and the order; clear drops the rows of the story on show only; a client without a host has the canvas and no panels.
 - `ManagerStateTest`: the settings of each story survive a restart; settings put back to the default are not kept; a stored step or zoom the toolbar does not offer, and settings of a story the project no longer has, are dropped; a stored background that does not exist is reported with the rest of the unreadable state.
-- `ControlValuesTest`: how a call is written. `ActionLogTest` in `kstage-runtime`: clearing one story.
+- `ControlValuesTest`: how a call is written. `ActionLogTest` in `uilens-runtime`: clearing one story.
 - `CatalogTest` in the sample: a click on the sample's button is listed in the actions panel.
 - The manager rendered to images in both themes with each background, the grid, a position and a zoom, and looked at.
-- `./gradlew -p samples/design-system build kstageIndex` passes.
+- `./gradlew -p samples/design-system build uilensIndex` passes.
 
 ## What was reused
 
@@ -41,4 +41,4 @@ PR: https://github.com/pyrlyn/kstage/pull/12
 - `ValueField` now reads its value through a function instead of from an arg, so the same field serves the toolbar.
 - The header of a panel and the line under it are one composable, `PanelHeader`, shared by the controls panel and the actions panel.
 - A call's arguments are written by `display`, which the controls panel uses for read-only values.
-- The sample's test drives the catalog through `Manager`, so its build now has `kstage-manager` and Compose `ui-test` as test dependencies. Both were already in the project.
+- The sample's test drives the catalog through `Manager`, so its build now has `uilens-manager` and Compose `ui-test` as test dependencies. Both were already in the project.

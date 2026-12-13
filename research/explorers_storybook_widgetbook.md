@@ -1,11 +1,11 @@
-# UI component explorers: Storybook, Widgetbook and analogs (input for KStage)
+# UI component explorers: Storybook, Widgetbook and analogs (input for UILens KMP)
 
 All facts were checked on 2026-12-02 unless noted. "Docs v11" means the Storybook docs site with the "Version 11" selector, read on 2026-12-02. Registry and GitHub numbers come from the npm registry, pub.dev and GitHub REST APIs on 2026-12-02.
 
 ## Q1. Storybook (JS): current version and architecture
 
 ### Takeaway
-Storybook 11 is the current major. 11.0.0 shipped on 2026-12-01 and 11.0.1 on 2026-12-02. It splits into a **manager** (the Storybook UI) and a **preview** (an iframe that renders stories). The two talk over an EventEmitter-style **channel** whose browser transport is `postMessage`, with an optional WebSocket. Stories are declared in CSF and listed in a static **index.json**. That index feeds the sidebar, and story files load only when you open a story. The story model is layered: annotations (args, argTypes, decorators, loaders, parameters, globals, tags, play) cascade from preview to meta to story. KStage should borrow this model almost verbatim.
+Storybook 11 is the current major. 11.0.0 shipped on 2026-12-01 and 11.0.1 on 2026-12-02. It splits into a **manager** (the Storybook UI) and a **preview** (an iframe that renders stories). The two talk over an EventEmitter-style **channel** whose browser transport is `postMessage`, with an optional WebSocket. Stories are declared in CSF and listed in a static **index.json**. That index feeds the sidebar, and story files load only when you open a story. The story model is layered: annotations (args, argTypes, decorators, loaders, parameters, globals, tags, play) cascade from preview to meta to story. UILens KMP should borrow this model almost verbatim.
 
 ### Cited Findings
 **Versions and activity**
@@ -57,8 +57,8 @@ Storybook 11 is the current major. 11.0.0 shipped on 2026-12-01 and 11.0.1 on 20
 - How it works: globs live in `.rnstorybook/main.ts`. The `withStorybook` Metro (or Re.Pack) wrapper generates a `.rnstorybook/storybook.requires` file and swaps the app entry point when `STORYBOOK_ENABLED=true`. Without that variable, no Storybook code goes into the bundle. The UI runs **on the device** (`getStorybookUI` with `onDeviceUI`, `theme`, `storage`, `initialSelection`). Actions, Backgrounds and Controls are built in as of v11. An optional `websockets` server syncs the selected story and args across several devices. There is also an experimental MCP server at `/mcp`. — [storybookjs/react-native README (v11)](https://github.com/storybookjs/react-native)
 
 ### Inferences
-- KStage can treat the **index.json idea** as its core contract: a static, build-time story index (id, title/path, exportName, tags) that a UI renders before any story code runs. In KMP this would come from a KSP or compiler-plugin pass rather than a JS indexer.
-- The **manager/preview split with a message channel** maps to KStage two ways. In-process (one Compose app) the "channel" is just a shared state holder. Out-of-process, for example a desktop or web manager driving an Android/iOS device, it needs a serializable protocol over WebSocket, which is the React Native Storybook model. Designing the protocol as serializable from day one keeps both options open.
+- UILens KMP can treat the **index.json idea** as its core contract: a static, build-time story index (id, title/path, exportName, tags) that a UI renders before any story code runs. In KMP this would come from a KSP or compiler-plugin pass rather than a JS indexer.
+- The **manager/preview split with a message channel** maps to UILens KMP two ways. In-process (one Compose app) the "channel" is just a shared state holder. Out-of-process, for example a desktop or web manager driving an Android/iOS device, it needs a serializable protocol over WebSocket, which is the React Native Storybook model. Designing the protocol as serializable from day one keeps both options open.
 - Storybook's annotation cascade (preview → meta → story) and the args-vs-globals distinction are worth copying exactly: args are per-story component inputs, and globals are environment settings such as theme, locale and viewport.
 - React Native Storybook's entry-point swap ("no Storybook code in the release bundle unless a flag is set") is a good fit for KMP source sets or Gradle build variants.
 
@@ -109,10 +109,10 @@ Widgetbook is itself a **Flutter app**: one process holds the navigation UI, the
 - The OSS library is free. Cloud is "a separate, optional product" billed monthly, and v4 promises lower pricing because it can detect unchanged snapshots. — [v4 FAQ index](https://docs.widgetbook.io/~v4/llms.txt), [What's new in v4](https://docs.widgetbook.io/~v4/whats-new-in-v4)
 
 ### Inferences
-- Widgetbook is the closest architectural analog for KStage. Like a Compose Multiplatform explorer, it is a single UI-toolkit app that runs on every target, with addons as composable wrappers (in Compose: `CompositionLocalProvider`s and modifiers) and a code generator for discovery.
+- Widgetbook is the closest architectural analog for UILens KMP. Like a Compose Multiplatform explorer, it is a single UI-toolkit app that runs on every target, with addons as composable wrappers (in Compose: `CompositionLocalProvider`s and modifiers) and a code generator for discovery.
 - Copy the v4 direction rather than the v3 one. Typed Args derived from the component's parameters and Arg.fixed for lambdas would map to Kotlin through KSP reading `@Composable` function parameters. Modes as pinned addon values and Scenarios as frozen stories would feed screenshot tests. Widgetbook moving toward Storybook concepts is evidence that this vocabulary is the de facto standard.
-- The custom-addon contract (fields → UI + URL serialization → wrapper) is a clean and portable design. KStage can copy it to get deep-linkable state on web (wasmJs) and on desktop.
-- Addon ordering as explicit outer→inner wrapping should be documented the same way in KStage.
+- The custom-addon contract (fields → UI + URL serialization → wrapper) is a clean and portable design. UILens KMP can copy it to get deep-linkable state on web (wasmJs) and on desktop.
+- Addon ordering as explicit outer→inner wrapping should be documented the same way in UILens KMP.
 
 ### Gaps
 - No primary source on how Widgetbook's generator and runtime differ between web and native (for example, whether the web build uses CanvasKit or skwasm). Not covered in the pages fetched.
@@ -163,21 +163,21 @@ On the Kotlin side, **JetBrains Storytale** (repo `Kotlin/Storytale`) is the dir
 - Histoire: a Vite-based component book for Vue and Svelte (React listed in the nav). It has variants, built-in and custom controls, a plugin marketplace, variant grids, Markdown docs, responsive testing and visual regression. npm latest is `1.0.0-beta.2` (2026-11-22). MIT, 3,595 stars. — [histoire.dev guide](https://histoire.dev/guide/), [npm](https://registry.npmjs.org/histoire), [GitHub histoire-dev/histoire](https://github.com/histoire-dev/histoire)
 
 ### Inferences
-- Storytale validates the KMP approach: a Gradle plugin, a compiler plugin for discovery and code-snippet capture, and a generated Compose gallery app per target. It also shows the gaps KStage can fill. Its parameter model is minimal: no argTypes or control customization, no decorators/addons or globals/toolbar, and no viewport, a11y, test or visual-diff story was found in the code read. Its release story is murky (README and Maven Central disagree). KStage should decide early whether to **interoperate** with Storytale's `story {}` and Showkase's `@Preview` reuse, or compete with them.
-- Reusing `@Preview` (as Showkase does) lowers adoption cost. Since Compose Multiplatform now has common `@Preview` support (not verified here), a KStage KSP indexer could pick up existing previews and `PreviewParameterProvider`s as stories.
-- The Android Studio and Xcode preview configuration axes (device spec, locale, fontScale, uiMode/dark, layout direction, dynamic color) form a ready-made list of KStage "globals/modes". Showkase's automatic 5 permutations show that cheap auto-variants catch real bugs.
+- Storytale validates the KMP approach: a Gradle plugin, a compiler plugin for discovery and code-snippet capture, and a generated Compose gallery app per target. It also shows the gaps UILens KMP can fill. Its parameter model is minimal: no argTypes or control customization, no decorators/addons or globals/toolbar, and no viewport, a11y, test or visual-diff story was found in the code read. Its release story is murky (README and Maven Central disagree). UILens KMP should decide early whether to **interoperate** with Storytale's `story {}` and Showkase's `@Preview` reuse, or compete with them.
+- Reusing `@Preview` (as Showkase does) lowers adoption cost. Since Compose Multiplatform now has common `@Preview` support (not verified here), a UILens KMP KSP indexer could pick up existing previews and `PreviewParameterProvider`s as stories.
+- The Android Studio and Xcode preview configuration axes (device spec, locale, fontScale, uiMode/dark, layout direction, dynamic color) form a ready-made list of UILens KMP "globals/modes". Showkase's automatic 5 permutations show that cheap auto-variants catch real bugs.
 - The compiler-plugin vs KSP choice is a real trade-off. Storytale uses a compiler plugin, which can capture source text and rewrite calls but is tied to Kotlin compiler versions (see its "Bump … kotlin to 2.3.20" commits). Showkase and Composium use KSP/kapt, which is more stable but can only generate new code.
 
 ### Gaps
-- No primary source checked for Compose Multiplatform `@Preview` in common code or the Compose Hot Reload status. Out of this note's scope, but relevant to KStage.
+- No primary source checked for Compose Multiplatform `@Preview` in common code or the Compose Hot Reload status. Out of this note's scope, but relevant to UILens KMP.
 - The Storytale roadmap and its status relative to the Compose Multiplatform 1.12 release notes were not checked, and nothing confirms whether JetBrains plans a stable release.
 - Showkase does not support KMP according to its README (Android-only artifacts). No statement about future KMP plans was found.
 - Xcode preview process architecture: no primary source rendered (see above).
 
-## Q4. Maturity, activity, license, and what KStage should borrow (comparison table)
+## Q4. Maturity, activity, license, and what UILens KMP should borrow (comparison table)
 
 ### Takeaway
-Storybook is by far the most mature and active (91.8k stars, new major on 2026-12-01). Widgetbook is the leading non-web, single-toolkit analog and is actively converging on Storybook's vocabulary. On the Kotlin side, Storytale is the only project with traction (696 stars), and it is still alpha/incubator. KStage enters a niche with no mature Compose Multiplatform explorer.
+Storybook is by far the most mature and active (91.8k stars, new major on 2026-12-01). Widgetbook is the leading non-web, single-toolkit analog and is actively converging on Storybook's vocabulary. On the Kotlin side, Storytale is the only project with traction (696 stars), and it is still alpha/incubator. UILens KMP enters a niche with no mature Compose Multiplatform explorer.
 
 ### Cited Findings
 | Tool | Stack / targets | Latest version (date) | Stars | License | Story declaration | Discovery | Isolation / runtime | Testing / review | Sources |
@@ -195,7 +195,7 @@ Storybook is by far the most mature and active (91.8k stars, new major on 2026-1
 | Lookbook | Rails ViewComponent; web | v2.3.17 (2026-11-19) | 1,100 | MIT | previews | no data | no data | no data | [GH](https://github.com/lookbook-hq/lookbook) |
 
 ### Inferences
-What KStage should borrow, ranked by value per effort. These are recommendations drawn from the findings above, not facts.
+What UILens KMP should borrow, ranked by value per effort. These are recommendations drawn from the findings above, not facts.
 1. **Storybook's data model and names**: story, meta, args, argTypes/controls, decorators, parameters, globals (toolbar), tags, plus a preview → meta → story cascade. Widgetbook v4 converging on the same names makes this the safest vocabulary.
 2. **A static story index generated at build time** (Storybook `index.json`). In KMP: a KSP processor or compiler plugin emits a serializable index plus a registry. The UI, a CLI, CI and an MCP/agent endpoint all read the index without running stories.
 3. **Typed args derived from the composable's parameters** (Widgetbook v4 `Meta(Widget.new)` → `_Args`, Storybook docgen inference), with `Arg.fixed` for lambdas and a Storytale-style `parameter()` fallback for quick stories.

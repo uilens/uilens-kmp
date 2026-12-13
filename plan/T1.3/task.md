@@ -6,7 +6,7 @@ readiness: 100%
 agent: Claude Code / claude-fable-5-2
 ---
 
-# T1.3. kstage-runtime: story DSL and args state
+# T1.3. uilens-runtime: story DSL and args state
 
 A user declares stories in Kotlin. This task delivers the DSL from `research.md` §3.3 and the state that holds a story's current arg values.
 
@@ -23,7 +23,7 @@ Check: Compose UI tests declare a story, change each kind of arg from outside an
 
 ## Execution plan
 
-1. Build: a `kstage.compose-library` convention plugin (the multiplatform one plus the Compose Gradle and compiler plugins) and the `kstage-runtime` module on top of `kstage-core`.
+1. Build: a `uilens.compose-library` convention plugin (the multiplatform one plus the Compose Gradle and compiler plugins) and the `uilens-runtime` module on top of `uilens-core`.
 2. `Meta.kt`: `Meta`, `story { }` with its property delegate, `Story`, `Decorator` (declared here because `Meta` and `story` take them; applying them is T1.4).
 3. `ArgsState.kt`: the observable arg values of one story instance, with set by name, reset and `ArgRejectedException`.
 4. `StoryScope.kt`: `arg(default, control)` for each inferred type and `action(name)`.

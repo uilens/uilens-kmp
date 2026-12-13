@@ -1,4 +1,4 @@
-# KMP / Compose Multiplatform tooling landscape for KStage
+# KMP / Compose Multiplatform tooling landscape for UILens KMP
 
 All sources checked 2026-12-02 unless another date is given. GitHub release data comes from the GitHub REST API (`gh api repos/<owner>/<repo>/releases`), queried 2026-12-02. "Page date" means the footer date on a kotlinlang.org page, which is probably the last-modified date but is not labelled as such.
 
@@ -22,8 +22,8 @@ Compose Multiplatform (CMP) 1.13.0 is the current stable release (published 2026
 - **Web downloads a fallback font by default.** CMP 1.13 adds a configurable `fontFallbackUrl`; the default source is Google Fonts, and `null` disables the download. This matters for deterministic web rendering. — [What's new in CMP 1.13](https://kotlinlang.org/docs/multiplatform/whats-new-compose-113.html)
 
 ### Inferences
-- KStage can treat Desktop, iOS and Web as one rendering family (Skiko raster), with Android as a separate family. A story will not be pixel-identical between the two families, and Desktop goldens also depend on the host OS fonts. To get stable screenshots, KStage should bundle its own fonts and pin one CI OS.
-- On Web, the default Google Fonts fallback download is a source of nondeterminism and a network dependency. KStage should set `fontFallbackUrl = null` or self-host the fonts.
+- UILens KMP can treat Desktop, iOS and Web as one rendering family (Skiko raster), with Android as a separate family. A story will not be pixel-identical between the two families, and Desktop goldens also depend on the host OS fonts. To get stable screenshots, UILens KMP should bundle its own fonts and pin one CI OS.
+- On Web, the default Google Fonts fallback download is a source of nondeterminism and a network dependency. UILens KMP should set `fontFallbackUrl = null` or self-host the fonts.
 
 ### Gaps
 - I found no official JetBrains document comparing text shaping (HarfBuzz/Skia paragraph versus Android Minikin) or listing known pixel differences between Android and Skiko.
@@ -68,7 +68,7 @@ Since CMP 1.10, `androidx.compose.ui.tooling.preview.Preview` is a multiplatform
 - **Storytale bridges previews and stories.** Its runtime ships `previewParameter(...)`, which lets a preview function read story parameters through a `LocalStory` CompositionLocal. — [Storytale PreviewParameter.kt](https://github.com/Kotlin/Storytale/blob/main/modules/runtime-api/src/commonMain/kotlin/org/jetbrains/compose/storytale/PreviewParameter.kt)
 
 ### Inferences
-- KStage can import existing `@Preview` functions as zero-config "stories". On JVM and Android, use a ComposablePreviewScanner-style classpath scan. For iOS and Web, a scan is not possible; use a compiler plugin or KSP-generated registry instead.
+- UILens KMP can import existing `@Preview` functions as zero-config "stories". On JVM and Android, use a ComposablePreviewScanner-style classpath scan. For iOS and Web, a scan is not possible; use a compiler plugin or KSP-generated registry instead.
 - `@PreviewParameter` providers map naturally to list or enum controls.
 - Live, editable controls need a richer API than `@Preview`, as Storytale's `parameter()` shows.
 
@@ -92,7 +92,7 @@ Compose Hot Reload (CHR) v1.3.0 was released 2026-11-20. It has been bundled wit
 - Source for the three docs facts above: [CHR docs](https://kotlinlang.org/docs/multiplatform/compose-hot-reload.html) (page date 06 Oct 2026). The docs ("desktop only") conflict with the README ("Android experimental").
 
 ### Inferences
-- KStage's hot-reload story is easiest on a Desktop JVM host app (the KStage gallery running on JBR with CHR). iOS and Web hot reload are not available from JetBrains.
+- UILens KMP's hot-reload story is easiest on a Desktop JVM host app (the UILens KMP gallery running on JBR with CHR). iOS and Web hot reload are not available from JetBrains.
 - CHR's MCP `take_screenshot` and `get_semantic_tree` tools are a ready-made automation hook for the gallery.
 
 ### Gaps
@@ -136,10 +136,10 @@ Android-only options: Paparazzi (layoutlib, JVM), Android Preview Screenshot Tes
 - **`ImageComposeScene` (Skiko, Experimental constructor)** renders to an image through `render(nanoTime)`. Explicit time makes animations deterministic. — [ImageComposeScene.skiko.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/skikoMain/kotlin/androidx/compose/ui/ImageComposeScene.skiko.kt)
 
 ### Inferences
-- **A KStage screenshot runner needs two backends:**
+- **A UILens KMP screenshot runner needs two backends:**
   - (a) A Skiko backend using `runComposeUiTest` or `ImageComposeScene`. It works headless with CPU raster on JVM, iOS simulator and Wasm, so no GPU is needed.
   - (b) An Android backend, either delegating to Roborazzi or Paparazzi, or using layoutlib through Google's engine.
-  - Roborazzi already covers Android, Desktop and iOS. KStage could integrate with it instead of replacing it.
+  - Roborazzi already covers Android, Desktop and iOS. UILens KMP could integrate with it instead of replacing it.
 - **Determinism levers:**
   - Explicit `nanoTime` or `mainClock` with autoAdvance off.
   - CPU raster rather than GPU.
@@ -204,7 +204,7 @@ Storytale exists, lives at `github.com/Kotlin/Storytale`, and carries the JetBra
 - **Not mentioned anywhere in the Storytale README:** screenshot testing, hot reload, addons, actions/event logging, or a DI or fixture story. — [Storytale README](https://github.com/Kotlin/Storytale)
 
 ### Inferences
-- **Where KStage can stand out against Storytale:**
+- **Where UILens KMP can stand out against Storytale:**
   - A stable published release on Maven Central.
   - Richer controls, for example sliders with ranges, nullable values, data classes and lambdas logged as actions.
   - Screenshot tests generated from stories.
@@ -212,7 +212,7 @@ Storytale exists, lives at `github.com/Kotlin/Storytale`, and carries the JetBra
   - Preview import.
   - Viewport, theme and locale toolbars.
   - Decorators for DI and fakes.
-- Storytale's compiler-plugin plus property-delegate design is proven across JVM, Android, iOS and Web. KStage could follow the same compile-time registration approach.
+- Storytale's compiler-plugin plus property-delegate design is proven across JVM, Android, iOS and Web. UILens KMP could follow the same compile-time registration approach.
 
 ### Gaps
 - No public roadmap or release date for Storytale was found.
@@ -221,7 +221,7 @@ Storytale exists, lives at `github.com/Kotlin/Storytale`, and carries the JetBra
 ## 6. Redwood / Treehouse (Cash App)
 
 ### Takeaway
-Redwood is a Compose-compiler-based library from Cash App. It renders a schema-defined design system to native widgets on Android, iOS and Web; Treehouse is its host/guest layer. The README now says it "is no longer under active development". It is not a component explorer and is not relevant to KStage beyond showing what a Compose compiler plugin can target.
+Redwood is a Compose-compiler-based library from Cash App. It renders a schema-defined design system to native widgets on Android, iOS and Web; Treehouse is its host/guest layer. The README now says it "is no longer under active development". It is not a component explorer and is not relevant to UILens KMP beyond showing what a Compose compiler plugin can target.
 
 ### Cited Findings
 - The README says (quoted): "This project is no longer under active development."
@@ -231,7 +231,7 @@ Redwood is a Compose-compiler-based library from Cash App. It renders a schema-d
 - Latest release 0.19.0 (2025-11-06); last push 2026-01-09. — GitHub API, [cashapp/redwood](https://github.com/cashapp/redwood)
 
 ### Inferences
-- Nothing for KStage to reuse or integrate with.
+- Nothing for UILens KMP to reuse or integrate with.
 
 ### Gaps
 - The README does not describe the Treehouse/Zipline wire protocol; it was not researched further because it is out of scope.
@@ -254,7 +254,7 @@ KSP1 has been removed. KSP2 (latest 2.3.14, 2026-11-13) has its own version line
 - **Storytale is also a compiler plugin.** It uses an `IrGenerationExtension` with IR lowerings and reads source text through `FirMetadataSource`. — [StorytaleLoweringExtension.kt](https://github.com/Kotlin/Storytale/blob/main/modules/compiler-plugin/src/kotlin/StorytaleLoweringExtension.kt)
 
 ### Inferences
-- **Choosing KSP2 vs a compiler plugin for KStage:**
+- **Choosing KSP2 vs a compiler plugin for UILens KMP:**
   - KSP2 has a stable API and is easier to maintain, but it runs once per target in KMP and cannot rewrite code.
   - A compiler plugin can inject source snippets, register stories and add `@HiddenFromObjC`, but it must track Kotlin releases (CMP 1.13 is on Kotlin 2.4.20).
   - A hybrid is possible: a runtime DSL with property delegates, as Storytale does, needs very little codegen.
@@ -300,10 +300,10 @@ Koin has first-class preview isolation (`KoinApplicationPreview`) and multiplatf
   - appmattus kotlinfixture: last release 1.2.0 (2021-10-02), although the repo was pushed 2026-11-19. — GitHub API, [kotlinfixture](https://github.com/appmattus/kotlinfixture)
 
 ### Inferences
-- **What KStage should support for DI and fakes:**
+- **What UILens KMP should support for DI and fakes:**
   - A "decorator" or "wrapper" hook per story or globally, similar to `@PreviewWrapper`, so `KoinApplicationPreview`, Metro test graphs or plain CompositionLocals can be injected.
   - Following the stateless-composable guidance means most components need no DI in stories.
-  - For screen-level stories, KStage needs a fake-ViewModel pattern: an interface-based state holder or a ViewModel built with fake repositories.
+  - For screen-level stories, UILens KMP needs a fake-ViewModel pattern: an interface-based state holder or a ViewModel built with fake repositories.
 - Fixture generation for multiplatform probably has to be written in-house, for example seeded generators over `kotlin.random.Random` for determinism, because the JVM fixture libraries are reflection-based or stale.
 
 ### Gaps
@@ -323,7 +323,7 @@ Kotlin/Wasm requires WasmGC and legacy exception handling: Chrome/Chromium 119+,
 - **Kotlin/JS compatibility fallback:** a compatibility mode was planned to broaden browser support. — search snippets of the [CMP 1.9.0 blog post](https://blog.jetbrains.com/kotlin/2025/09/compose-multiplatform-1-9-0-compose-for-web-beta/) (**unverified**, the page returned 403). Storytale's Gradle plugin handles both JS and Wasm targets. — [Storytale commit #117](https://github.com/Kotlin/Storytale)
 
 ### Inferences
-- A hosted KStage web gallery will download at least about 7.4 MB of Skiko Wasm, plus app code, plus fonts. It suits internal or design-system documentation sites, but is heavy compared with a JS Storybook.
+- A hosted UILens KMP web gallery will download at least about 7.4 MB of Skiko Wasm, plus app code, plus fonts. It suits internal or design-system documentation sites, but is heavy compared with a JS Storybook.
 
 ### Gaps
 - No official total bundle-size or time-to-first-frame numbers for a CMP Wasm app.
@@ -342,7 +342,7 @@ On iOS, Compose renders with Skia (Skiko) and is hosted through `ComposeUIView` 
 - **CHR on iOS:** not supported. — [CHR docs](https://kotlinlang.org/docs/multiplatform/compose-hot-reload.html)
 
 ### Inferences
-- KStage can produce iOS screenshots headlessly in `iosSimulatorArm64Test` with `runComposeUiTest` plus `captureToImage()`, with no Xcode UI test needed.
+- UILens KMP can produce iOS screenshots headlessly in `iosSimulatorArm64Test` with `runComposeUiTest` plus `captureToImage()`, with no Xcode UI test needed.
 - iOS raster output may match Desktop output for the same fonts, since both use the Skiko CPU raster, but this has not been verified.
 - Native UIKit interop views (`UIKitView`) would not appear in a Skia raster capture. This is my inference, not verified.
 

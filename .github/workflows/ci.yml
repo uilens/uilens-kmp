@@ -80,7 +80,7 @@ jobs:
             targets: jvm, wasmJs, android
             display: xvfb-run -a
             tasks: build
-            sample: build kstageIndex compileStoriesKotlinWasmJs
+            sample: build uilensIndex compileStoriesKotlinWasmJs
           # Only the iOS tasks: Linux has already built and linted the rest. iosArm64 runs on
           # devices only, so it is compiled and its tests are not run.
           - os: macos-26
@@ -92,7 +92,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Pinned to a commit; bump it (and the tag in the comment) when KStage needs newer shared
+      # Pinned to a commit; bump it (and the tag in the comment) when UILens KMP needs newer shared
       # settings.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -110,7 +110,7 @@ jobs:
       # The hot reload test runs the catalog on the JetBrains Runtime and is not skipped here:
       # without this path it fails.
       - name: Name the JetBrains Runtime
-        run: echo "KSTAGE_JBR=$(mise where java@jetbrains-25)" >> "$GITHUB_ENV"
+        run: echo "UILENS_JBR=$(mise where java@jetbrains-25)" >> "$GITHUB_ENV"
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
@@ -127,7 +127,7 @@ jobs:
           TASKS: ${{ matrix.tasks }}
         run: $DISPLAY_RUN ./gradlew $TASKS --console=plain
 
-      # The sample is a build of its own that includes this one, as a project that uses KStage
+      # The sample is a build of its own that includes this one, as a project that uses UILens KMP
       # would, so it cannot join the invocation above. Its stories are compiled for every target
       # by name: no lifecycle task of the sample depends on them.
       - name: Build the sample

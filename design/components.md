@@ -1,12 +1,12 @@
 # Components
 
-Every part of the catalog window, from the outside in. Sizes are in dp. Colour and type names are the code names from [`tokens.md`](tokens.md). The files are in `kstage-manager/src/commonMain/kotlin/pyrlyn/kstage/manager/` unless a path says otherwise.
+Every part of the catalog window, from the outside in. Sizes are in dp. Colour and type names are the code names from [`tokens.md`](tokens.md). The files are in `uilens-manager/src/commonMain/kotlin/io/github/uilens/kmp/manager/` unless a path says otherwise.
 
 In Figma the controls are drawn one by one, in every state, on two sheets: [light](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/KStage?node-id=6-259) (`6:259`) and [dark](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/KStage?node-id=6-463) (`6:463`).
 
 ## Window
 
-`Manager.kt`, `kstage-desktop/src/main/kotlin/pyrlyn/kstage/desktop/Main.kt`
+`Manager.kt`, `uilens-desktop/src/main/kotlin/io/github/uilens/kmp/desktop/Main.kt`
 
 1320 × 860. Three columns with a hairline between them:
 
@@ -26,7 +26,7 @@ A project without stories has no story column and no controls: the middle shows 
 
 Padding 12, gap 10 between its parts.
 
-- **Heading.** "KStage", `heading`.
+- **Heading.** "UILens KMP", `heading`.
 - **Search field.** 28 high, corner 6, fill `fill`, outline `border`, padding 10 at the sides, gap 8. A magnifier of 16 in `muted`, then the text in `small`. Empty: "Search stories and tags" in `ghost`. With a query: a cross at the right in `muted` that empties the field and leaves the caret in it.
 - **Tags.** Every tag of the project, wrapping, gap 6. A chip is 18 high, a pill, padding 8 at the sides, `captionBold`. Off: fill `fillChip`, label `tertiary`. On: fill `selection`, label `accentInk`. A story passes when it has any of the tags that are on.
 - **Tree.** Fills what is left and scrolls. Rows are 28 high, corner 6, padding 8 at the sides, gap 6, and 14 further in for each level.
@@ -116,7 +116,7 @@ One arg: a row 24 high with the name in `callout` and, while the arg differs fro
 
 ## The window in the sample
 
-`samples/design-system/src/commonMain/kotlin/pyrlyn/kstage/sample/Window.kt`
+`samples/design-system/src/commonMain/kotlin/io/github/uilens/kmp/sample/Window.kt`
 
 `AcmeWindow` is part of the sample's kit, not of the manager: an application window to show a whole screen in. The story `Design System / Screens / Contacts / Window` shows it at 400 × 480 on the Dark canvas.
 

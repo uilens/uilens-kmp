@@ -1,7 +1,7 @@
 # Tool pins for mise users (https://mise.jdx.dev/). Kotlin, the Android Gradle plugin and Node
 # come from the Gradle wrapper and its plugins; mise only provides the JDKs. The first one runs
 # Gradle. The JetBrains Runtime is the one Compose Hot Reload needs: the hot reload test takes
-# its path from KSTAGE_JBR (`mise where java@jetbrains-25`).
+# its path from UILENS_JBR (`mise where java@jetbrains-25`).
 
 min_version = "2026.11.14"
 

@@ -1,10 +1,10 @@
 # T1.4. Done
 
-Pull request: https://github.com/pyrlyn/kstage/pull/5
+Pull request: https://github.com/uilens/uilens-kmp/pull/5
 
 ## What was done
 
-`kstage-runtime` can now put a story on screen:
+`uilens-runtime` can now put a story on screen:
 
 - `StoryRegistry` is the interface generated code will implement (T1.5): the stories of a project in catalog order, found by id. `RegisteredStory` joins a story with its title path, id, tags and decorators. `Meta.registered(title, tags)` turns a stories object into registry entries, and `StoryRegistry(list)` is a ready registry that rejects a repeated id. `registry.index()` gives the `StoryIndex` of T1.2.
 - `StoryHost(state, id)` renders one story with its current args inside its decorators: those of the stories object first, then the story's own, outermost first.
@@ -24,7 +24,7 @@ What this does not catch, and `StoryHost` says so in its documentation: an excep
 
 ## What was reused
 
-- `StoryEntry`, `StoryIndex`, `StoryId` and `TitlePath` from `kstage-core`; `StoryInstance` and `ArgsState` from T1.3. The registry adds no second description of a story.
+- `StoryEntry`, `StoryIndex`, `StoryId` and `TitlePath` from `uilens-core`; `StoryInstance` and `ArgsState` from T1.3. The registry adds no second description of a story.
 - Compose's own `mutableStateListOf` for the log.
 - Nothing in the workspace's `packages/` hosts stories or logs actions.
 

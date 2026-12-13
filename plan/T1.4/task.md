@@ -6,7 +6,7 @@ readiness: 100%
 agent: Claude Code / claude-fable-5-2
 ---
 
-# T1.4. kstage-runtime: story host, decorators and action log
+# T1.4. uilens-runtime: story host, decorators and action log
 
 Something has to put a story on screen the same way in the desktop app, in tests and later on agents. This task delivers that host.
 

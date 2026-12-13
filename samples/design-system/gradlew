@@ -1,5 +1,5 @@
 #!/bin/sh
 # The repository's Gradle wrapper, run here. The sample is a build of its own, and a tool that
 # works on a build starts `./gradlew` in its root: Compose Hot Reload does, to recompile the
-# stories while `kstageRun` is up.
+# stories while `uilensRun` is up.
 exec "$(dirname "$0")/../../gradlew" "$@"

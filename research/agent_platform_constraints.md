@@ -1,4 +1,4 @@
-# Agent platform constraints (install/update/uninstall, capture, input, background) for KStage
+# Agent platform constraints (install/update/uninstall, capture, input, background) for UILens KMP
 
 Research date: 2026-12-02. Version reality check (local primary evidence, this Mac, 2026-12-02): `xcodebuild -version` = **Xcode 27.2 (27B52)**; `sw_vers` = **macOS 27.0.1**; `xcrun simctl list runtimes` = **iOS 27.1** simulator runtime. So the "iOS 26 / Xcode 26" framing in the brief is one generation old; current is iOS 27 / Xcode 27 / macOS 27. Android docs reference **Android 17 (API 37)** as the current platform with adb 37.0.0. Facts labelled "local CLI help" come from running the tool's own `--help`/usage text on Xcode 27.2 on 2026-12-02 (primary source: the tool itself).
 
@@ -22,7 +22,7 @@ Research date: 2026-12-02. Version reality check (local primary evidence, this M
 - Local machine has neither `idb`, `idb_companion` nor `axe` installed. — local `which` (2026-12-02)
 
 ### Inferences
-- For a KStage simulator agent, the cheapest consent-free path is: the agent app inside the simulator renders its own Compose view to pixels and streams them over loopback (simulator shares host network; no local-network prompt in simulator). Input can be delivered as KStage protocol messages to the agent (synthetic Compose pointer events) instead of HID injection, avoiding private frameworks entirely. HID injection (idb/AXe) is only needed for "real" system-level touches.
+- For a UILens KMP simulator agent, the cheapest consent-free path is: the agent app inside the simulator renders its own Compose view to pixels and streams them over loopback (simulator shares host network; no local-network prompt in simulator). Input can be delivered as UILens KMP protocol messages to the agent (synthetic Compose pointer events) instead of HID injection, avoiding private frameworks entirely. HID injection (idb/AXe) is only needed for "real" system-level touches.
 - Capturing the Simulator window via ScreenCaptureKit on the host would trigger macOS Screen Recording TCC for the main app (see Q5); SimulatorKit IOSurface avoids TCC but is private API and can break each Xcode release.
 - Simulator builds: `simctl install` takes a plain `.app` path; simulator binaries are normally ad-hoc signed ("Sign to Run Locally") and need no provisioning profile — **unverified** (no Apple page fetched stating it).
 
@@ -34,7 +34,7 @@ Research date: 2026-12-02. Version reality check (local primary evidence, this M
 ## Q2. iOS physical devices: signing, devicectl, distribution, capture, background, local network, dynamic code
 
 ### Takeaway
-Free Apple Account: 7-day profiles, max 3 devices, 3 apps/device, 10 App IDs per 7 days — unusable for a durable agent; paid program needed (TestFlight: 100 internal / 10,000 external testers, external builds need Beta App Review). `devicectl` (Xcode 27.2) now scripts install/uninstall/launch **and screen capture (screenshot + screen-record)** for connected devices. Downloading code that changes app functionality is banned by App Store Guideline 2.5.2 and EU notarization rules, so new KStage component code requires rebuild/reinstall (or an interpreter-style approach restricted by 4.7).
+Free Apple Account: 7-day profiles, max 3 devices, 3 apps/device, 10 App IDs per 7 days — unusable for a durable agent; paid program needed (TestFlight: 100 internal / 10,000 external testers, external builds need Beta App Review). `devicectl` (Xcode 27.2) now scripts install/uninstall/launch **and screen capture (screenshot + screen-record)** for connected devices. Downloading code that changes app functionality is banned by App Store Guideline 2.5.2 and EU notarization rules, so new UILens KMP component code requires rebuild/reinstall (or an interpreter-style approach restricted by 4.7).
 
 ### Cited Findings
 - Free Apple Account (Xcode "Personal Team"): "You can register up to 10 App IDs, which expire after 7 days"; "up to 3 devices, which expire after 7 days"; "up to 3 apps per device"; provisioning profiles "expire 7 days from issuance. You'll need to rebuild and reinstall"; advanced capabilities require the paid Program. — [Apple: Compare memberships](https://developer.apple.com/support/compare-memberships/) (fetched 2026-12-02)
@@ -146,7 +146,7 @@ Expo's model (native shell + JS bundle from a dev server, OTA via EAS Update lim
 - Android Studio Device Mirroring — see Q3.
 
 ### Inferences
-- KStage can mirror Expo: agent = native shell compiled once; per-component code changes need rebuild on iOS (Kotlin/Native has no interpreter), while Android/desktop could hot-load JVM/DEX code.
+- UILens KMP can mirror Expo: agent = native shell compiled once; per-component code changes need rebuild on iOS (Kotlin/Native has no interpreter), while Android/desktop could hot-load JVM/DEX code.
 
 ### Gaps
 - BrowserStack App Live architecture: not researched. Appetize primary architecture docs: not found.

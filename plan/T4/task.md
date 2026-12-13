@@ -12,8 +12,8 @@ The brief asks for a web client next to the desktop one, and for a web mode with
 
 Scope (`research.md` §7, phase 3, and Q4):
 
-- `kstage-manager`, the manager UI written in common code in T1.8, runs on wasmJs as well as on the desktop.
-- `kstage-web`: a static Wasm build of the catalog that renders stories in the browser and can be hosted anywhere.
+- `uilens-manager`, the manager UI written in common code in T1.8, runs on wasmJs as well as on the desktop.
+- `uilens-web`: a static Wasm build of the catalog that renders stories in the browser and can be hosted anywhere.
 - Basic web mode in the browser: container size and what can be shimmed in the page.
 - Full web mode driven from the desktop app through the Chrome DevTools Protocol: viewport, DPR, user agent, colour scheme, reduced motion, offline and network conditions, cookies and storage.
 

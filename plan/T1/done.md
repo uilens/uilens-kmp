@@ -4,23 +4,23 @@ Closed by its subtasks. Each has its own report in `plan/T1.<n>/done.md`.
 
 | Subtask | What | PR |
 | --- | --- | --- |
-| T1.1 | Gradle build, version catalog, CI | https://github.com/pyrlyn/kstage/pull/1 |
-| T1.2 | `kstage-core`: story model and index schema | https://github.com/pyrlyn/kstage/pull/3 |
-| T1.3 | `kstage-runtime`: story DSL and args state | https://github.com/pyrlyn/kstage/pull/4 |
-| T1.4 | `kstage-runtime`: story host, decorators, action log | https://github.com/pyrlyn/kstage/pull/5 |
-| T1.5 | `kstage-ksp`: story discovery, index and registry | https://github.com/pyrlyn/kstage/pull/6 |
-| T1.6 | `kstage-gradle-plugin`: stories source set and tasks | https://github.com/pyrlyn/kstage/pull/7 |
-| T1.7 | Sample design system with stories | https://github.com/pyrlyn/kstage/pull/9 |
-| T1.8 | `kstage-desktop`: window, sidebar, search, story view | https://github.com/pyrlyn/kstage/pull/10 |
-| T1.9 | Controls panel | https://github.com/pyrlyn/kstage/pull/11 |
-| T1.10 | Canvas mode and actions panel | https://github.com/pyrlyn/kstage/pull/12 |
-| T1.11 | Hot reload and render-time telemetry | https://github.com/pyrlyn/kstage/pull/13 |
-| T1.12 | End-to-end tests | https://github.com/pyrlyn/kstage/pull/14 |
-| T1.13 | The catalog as designed, and `design/` | https://github.com/pyrlyn/kstage/pull/15 |
+| T1.1 | Gradle build, version catalog, CI | https://github.com/uilens/uilens-kmp/pull/1 |
+| T1.2 | `uilens-core`: story model and index schema | https://github.com/uilens/uilens-kmp/pull/3 |
+| T1.3 | `uilens-runtime`: story DSL and args state | https://github.com/uilens/uilens-kmp/pull/4 |
+| T1.4 | `uilens-runtime`: story host, decorators, action log | https://github.com/uilens/uilens-kmp/pull/5 |
+| T1.5 | `uilens-ksp`: story discovery, index and registry | https://github.com/uilens/uilens-kmp/pull/6 |
+| T1.6 | `uilens-gradle-plugin`: stories source set and tasks | https://github.com/uilens/uilens-kmp/pull/7 |
+| T1.7 | Sample design system with stories | https://github.com/uilens/uilens-kmp/pull/9 |
+| T1.8 | `uilens-desktop`: window, sidebar, search, story view | https://github.com/uilens/uilens-kmp/pull/10 |
+| T1.9 | Controls panel | https://github.com/uilens/uilens-kmp/pull/11 |
+| T1.10 | Canvas mode and actions panel | https://github.com/uilens/uilens-kmp/pull/12 |
+| T1.11 | Hot reload and render-time telemetry | https://github.com/uilens/uilens-kmp/pull/13 |
+| T1.12 | End-to-end tests | https://github.com/uilens/uilens-kmp/pull/14 |
+| T1.13 | The catalog as designed, and `design/` | https://github.com/uilens/uilens-kmp/pull/15 |
 
 ## What there is now
 
-A project applies the Gradle plugin `pyrlyn.kstage`, writes stories in `src/commonStories/kotlin` with the `Meta` DSL, and gets `kstageIndex` and `kstageRun`. `kstageRun` opens a desktop window with the stories as a tree, search, a tag filter, the picked story on a canvas with a background, a grid, a position and a zoom, a controls panel for text, boolean, enum, number, range, colour and alignment args, an actions panel, and a status line with the time a changed property took to show. Under Compose Hot Reload a change in a story's code shows in the open window. The window is built as the creator had it designed in Figma, in a light and a dark theme, and `design/` describes that design with a link to every screen.
+A project applies the Gradle plugin `io.github.uilens.kmp`, writes stories in `src/commonStories/kotlin` with the `Meta` DSL, and gets `uilensIndex` and `uilensRun`. `uilensRun` opens a desktop window with the stories as a tree, search, a tag filter, the picked story on a canvas with a background, a grid, a position and a zoom, a controls panel for text, boolean, enum, number, range, colour and alignment args, an actions panel, and a status line with the time a changed property took to show. Under Compose Hot Reload a change in a story's code shows in the open window. The window is built as the creator had it designed in Figma, in a light and a dark theme, and `design/` describes that design with a link to every screen.
 
 ## How the task's check was met
 

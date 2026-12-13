@@ -1,10 +1,10 @@
 # T1.9. Done
 
-PR: https://github.com/pyrlyn/kstage/pull/11
+PR: https://github.com/uilens/uilens-kmp/pull/11
 
 ## What was done
 
-- `kstage-manager` has a controls panel on the right of the canvas. It lists the args of the story on show in the order the story declares them, each with the control its declaration asks for:
+- `uilens-manager` has a controls panel on the right of the canvas. It lists the args of the story on show in the order the story declares them, each with the control its declaration asks for:
   - text: a text field;
   - boolean: a switch;
   - enum: a select, a box that opens the list of the entries under itself;
@@ -34,16 +34,16 @@ PR: https://github.com/pyrlyn/kstage/pull/11
 - `ControlValuesTest`, 9 tests in common code: hex codes written and read, the text of a number field, the steps of a range.
 - `DesktopTest`: an arg changed in the panel changes the story in the catalog.
 - The manager rendered to images in the light and the dark theme, with the wheel open and with an error under a field, and looked at.
-- `./gradlew -p samples/design-system build kstageIndex` passes; `kstageRun` on the sample opens the window and stays up.
+- `./gradlew -p samples/design-system build uilensIndex` passes; `uilensRun` on the sample opens the window and stays up.
 
 ## What was reused
 
 - Looked in the project and in `packages/` first. The three Compose UI kits there (`kotlin-glass`, `kotlin-fluent`, `kotlin-adwaita`) were ruled out in `plan/T1.8/done.md`: two targets only, Material 3, no licence file. None of them has a number field or a colour picker.
 - The colour wheel and its two sliders are `com.github.skydoves:colorpicker-compose` 1.3.0, a new dependency. Facts from Maven Central, read on 2026-12-02:
   - 1.3.0 is the latest release, published in September 2026 (https://repo1.maven.org/maven2/com/github/skydoves/colorpicker-compose/maven-metadata.xml);
-  - it has every target KStage has, android, jvm, iosArm64, iosSimulatorArm64 and wasmJs, and depends only on Compose `runtime`, `ui` and `foundation` (https://repo1.maven.org/maven2/com/github/skydoves/colorpicker-compose/1.3.0/colorpicker-compose-1.3.0.module);
+  - it has every target UILens KMP has, android, jvm, iosArm64, iosSimulatorArm64 and wasmJs, and depends only on Compose `runtime`, `ui` and `foundation` (https://repo1.maven.org/maven2/com/github/skydoves/colorpicker-compose/1.3.0/colorpicker-compose-1.3.0.module);
   - the licence is Apache-2.0 (https://repo1.maven.org/maven2/com/github/skydoves/colorpicker-compose/1.3.0/colorpicker-compose-1.3.0.pom).
-  - It is built with Kotlin 2.4.20 and Compose 1.12.0. KStage is on 2.5.0 and 1.13.0; the build and the tests above are the evidence that the two work together.
+  - It is built with Kotlin 2.4.20 and Compose 1.12.0. UILens KMP is on 2.5.0 and 1.13.0; the build and the tests above are the evidence that the two work together.
 - The other controls are written here on Compose Foundation. No maintained library was found that has them without Material; this was not searched widely: Material was already ruled out for the manager in T1.8, and each control is a few dozen lines.
 - The reasons shown under a control are the ones `ArgRejectedException` carries; the panel writes none of its own. Text that is not a number or a colour goes to the arg as it is, for the arg to turn down.
 - The box around a field is now one composable, `FieldBox`, shared with the search field of the sidebar; the arrow of the select is the chevron of the tree.

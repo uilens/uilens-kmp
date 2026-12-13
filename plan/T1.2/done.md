@@ -1,10 +1,10 @@
 # T1.2. Done
 
-Pull request: https://github.com/pyrlyn/kstage/pull/3
+Pull request: https://github.com/uilens/uilens-kmp/pull/3
 
 ## What was done
 
-`kstage-core` now holds the model every other module shares, in common code and without Compose:
+`uilens-core` now holds the model every other module shares, in common code and without Compose:
 
 - `TitlePath`: the groups and the component a stories file is filed under, parsed from `Group/Subgroup/Component`.
 - `StoryId`: derived from the title path and the story's name and nothing else, for example `design-system/buttons/primary-button--default`. Segments keep their `/`, so two titles that differ only in where they split get different ids.

@@ -12,7 +12,7 @@ Simulated modes approximate a platform. To see a component on the real one, an a
 
 Scope (`research.md` §3.4, §7, phase 4, and Q6, Q7, Q8):
 
-- `kstage-protocol`: message types, framing and the version handshake.
+- `uilens-protocol`: message types, framing and the version handshake.
 - Streaming of the agent's own off-screen render: still images first, then H.264 with the platform encoders.
 - Input events and property changes sent to the agent and injected into its scene.
 - Android agent installed, updated and uninstalled through adb, connected through `adb reverse`.
