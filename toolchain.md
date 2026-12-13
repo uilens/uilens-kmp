@@ -38,6 +38,9 @@ The chosen stack is option A in `research.md` §5. A part of it is listed here o
 | `colorpicker-compose` | local | https://github.com/skydoves/colorpicker-compose | The colour wheel and its brightness and alpha sliders in the controls panel |
 | `kotlinx-serialization-json` | local | https://github.com/Kotlin/kotlinx.serialization | The JSON form of the story index |
 | `java-gradle-plugin`, `maven-publish`, Gradle TestKit | local, part of Gradle | https://github.com/gradle/gradle | Build the Gradle plugin, publish the modules to the repository its tests resolve them from, and run those tests |
+| JUnit Platform Launcher (`junit-platform-launcher`) | local, in `uilens-junit` | https://github.com/junit-team/junit-framework | Discovers and runs the project's JVM tests for the Tests panel and reports the engines' own events |
+| JUnit Jupiter engine, JUnit Vintage engine | local, in `uilens-junit` (runtime) | https://github.com/junit-team/junit-framework | The engines the probe brings: Jupiter for JUnit 5 and 6 tests, Vintage for JUnit 4 tests, which Compose UI tests of a multiplatform project are (through `kotlin-test-junit`). Vintage is deprecated in JUnit 6 and still the only engine for JUnit 4 tests |
+| JUnit Jupiter params, JUnit 4 (`junit:junit`) | local, the fixture tests of `uilens-desktop` | https://github.com/junit-team/junit-framework, https://github.com/junit-team/junit4 | Parameterized and same-named tests in both styles, for the adapter's tests |
 | `kotlin-test` | local | https://github.com/JetBrains/kotlin | Tests in common code |
 | `shared.settings` (workspace package `shared-settings`) | local, an included build | https://github.com/pyrlyn/packages | Plugin and dependency repositories, the optional remote build cache |
 | `shared.settings.ktlint` (ktlint-gradle and the ktlint engine, versions pinned by `shared-settings`) | local, an included build | https://github.com/JLLeitschuh/ktlint-gradle | Kotlin formatting check |

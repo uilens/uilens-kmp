@@ -59,4 +59,9 @@ tasks.named<Test>("jvmTest") {
     val copy = layout.projectDirectory.file("../../uilens-manager/src/jvmTest/resources/sample-index.json")
     inputs.file(copy).withPropertyName("managerTestIndex").withPathSensitivity(PathSensitivity.NONE)
     systemProperty("uilens.managerTestIndex", copy.asFile.path)
+    // -Puilens.record=true writes the goldens of the screenshot checks instead of comparing.
+    val record = providers.gradleProperty("uilens.record").orElse("false")
+    inputs.property("record", record)
+    inputs.files(fileTree("src/jvmTest/goldens")).withPropertyName("goldens").withPathSensitivity(PathSensitivity.RELATIVE)
+    doFirst { systemProperty("uilens.record", record.get()) }
 }

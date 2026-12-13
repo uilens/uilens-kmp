@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -13,33 +15,40 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.uilens.kmp.manager.Manager
 import io.github.uilens.kmp.manager.ManagerState
 import io.github.uilens.kmp.manager.ManagerStore
+import io.github.uilens.kmp.manager.TestAdapter
 import io.github.uilens.kmp.runtime.StoryHostState
 import io.github.uilens.kmp.runtime.StoryRegistry
 import io.github.uilens.kmp.runtime.rememberStoryHostState
+import kotlinx.serialization.SerializationException
+import org.jetbrains.skia.Image
+import java.io.IOException
+import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
 /**
- * Opens the catalog on the stories of a project. Arguments: the name of the generated registry
- * and, to remember the selection between runs, the file to keep it in.
+ * Opens the catalog on the stories of a project. Arguments: the name of the generated registry,
+ * to remember the selection between runs the file to keep it in, and for the Tests panel the
+ * file the Gradle plugin writes with how to run the project's tests.
  *
  * With the system property `uilens.walk` set to `true` nobody has to be at the window: the
  * application shows every story in turn, says so, and exits, with 1 when a story was not drawn.
  */
 public fun main(arguments: Array<String>) {
-    if (arguments.size !in 1..2) {
-        System.err.println("Usage: <registry object> [state file]")
+    if (arguments.size !in 1..MAX_ARGUMENTS) {
+        System.err.println("Usage: <registry object> [state file] [test setup file]")
         exitProcess(2)
     }
     val registry = loadRegistry(arguments[0])
     val store = arguments.getOrNull(1)?.let { FileStore(Path.of(it), ::warn) } ?: ManagerStore.None
+    val tests = arguments.getOrNull(2)?.let { testAdapter(Path.of(it)) }
     val walk = System.getProperty(WALK_PROPERTY) == "true"
     var complete = true
     // The exit is made below, where a walk that failed can give its own code.
     application(exitProcessOnExit = false) {
         Window(onCloseRequest = ::exitApplication, state = rememberWindowState(size = WindowSize), title = "UILens KMP") {
             val buttons = remember(window) { window.drawUnderTitleBar() }
-            Catalog(registry, store, buttons) { state, host ->
+            Catalog(registry, store, buttons, tests) { state, host ->
                 if (walk) {
                     complete = walk(state, host, report = ::println)
                     exitApplication()
@@ -66,6 +75,7 @@ public fun Catalog(
 
 /**
  * @param windowButtons the room the window's own buttons take at the top of the catalog.
+ * @param tests the project's tests for the Tests panel; none leaves the panel out.
  * @param onOpen runs next to the catalog once it is on show, with what the catalog is made of.
  */
 @Composable
@@ -73,11 +83,12 @@ internal fun Catalog(
     registry: StoryRegistry,
     store: ManagerStore,
     windowButtons: Dp = 0.dp,
+    tests: TestAdapter? = null,
     onOpen: suspend (ManagerState, StoryHostState) -> Unit = { _, _ -> },
 ) {
     val host = rememberStoryHostState(registry)
     val state = remember(registry, store) { ManagerState(registry.index(), store, ::warn) }
-    Manager(state, host, windowButtons = windowButtons)
+    Manager(state, host, windowButtons = windowButtons, tests = tests, loadImage = ::loadImage)
     LaunchedEffect(state, host) { onOpen(state, host) }
 }
 
@@ -97,6 +108,28 @@ private fun ComposeWindow.drawUnderTitleBar(): Dp {
     return WindowButtons
 }
 
+/** The adapter on the setup the plugin wrote; none, with a warning, when it cannot be read. */
+private fun testAdapter(setup: Path): TestAdapter? =
+    try {
+        ProcessTestAdapter(TestSetup.read(setup))
+    } catch (failure: IOException) {
+        warn("no Tests panel: $setup cannot be read (${failure.message})")
+        null
+    } catch (failure: SerializationException) {
+        warn("no Tests panel: $setup is not a test setup (${failure.message})")
+        null
+    }
+
+/** An image a test left, for the Tests panel; null when it is gone or is not an image. */
+internal fun loadImage(path: String): ImageBitmap? =
+    try {
+        Image.makeFromEncoded(Files.readAllBytes(Path.of(path))).toComposeImageBitmap()
+    } catch (_: IOException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
 private fun warn(message: String) {
     System.err.println("UILens KMP: $message")
 }
@@ -104,3 +137,4 @@ private fun warn(message: String) {
 // The size the design is drawn at.
 private val WindowSize = DpSize(1320.dp, 860.dp)
 private val WindowButtons = 20.dp
+private const val MAX_ARGUMENTS = 3

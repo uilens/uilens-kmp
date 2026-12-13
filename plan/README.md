@@ -30,6 +30,7 @@ T1 blocks everything else. T3, T4 and T5 do not depend on each other and can run
 - **Versions: the latest stable Kotlin, Compose Multiplatform and Gradle.** Check them again when T1 starts and pin them in the version catalog. `research/kmp_compose_tooling.md` found Compose Multiplatform 1.13.0 with Kotlin 2.4.20; it did not check Gradle. Later bumps need the creator's permission.
 - **Licence: Apache-2.0.** The runtime and the Gradle plugin are added to other people's projects, and an agent is built together with the user's code, so the licence has to suit closed-source teams.
 - **Repository: `uilens/uilens-kmp` on GitHub, public.**
+- **Tests: thin adapters over the test engines a project already has, no runner of UILens KMP's own.** The catalog's Tests panel discovers and runs the project's tests through their own engine and shows that engine's events; on the JVM that is the JUnit Platform Launcher in a child JVM (`uilens-junit`, T3.1). A screenshot check is an assertion inside such a test (`checkStoryScreenshot`), so the same test runs from the IDE, from Gradle in CI and from the catalog. This replaces the `uilens-test` runner T3 first described.
 
 ## Open decisions
 
