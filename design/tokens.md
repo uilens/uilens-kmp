@@ -88,3 +88,18 @@ The kit's face is Inter, and Roboto Mono for code. The code keeps the size, the 
 | Status line | 24 high | `Status.kt` |
 | Corner of small parts: fields, rows, cells, swatches, options | 6 | |
 | Corner of the segments' container | 8 | |
+
+## Looks
+
+The colours above are those of the macOS page, the reference look. Each other page swaps the surfaces, the hairline and the accent and keeps the rest; in the code they are `LookColors` in `Look.kt`, which delegate every other colour to the macOS ones. A translucent surface of a page is flattened onto the colour under it (see "Where the code differs from the design" in `README.md`).
+
+| Look | Page colours | `editor` | `chrome` | `border` | `accent` |
+| --- | --- | --- | --- | --- | --- |
+| Windows light | window `F3F3F3`, panels `FFFFFF` at 50 % | `F3F3F3` | `F9F9F9` (the panel flattened on the window) | `000000` at 5.8 % | `0873E0` |
+| Windows dark | window `202020`, panels `3A3A3A` at 30 % | `202020` | `282828` (flattened) | `FFFFFF` at 7 % | `6CB6FF` |
+| Linux light | frame `E9F0EE` with glass fills | `D6DDDB` (flattened) | `CCD2D1` (flattened) | macOS's | macOS's |
+| Linux dark | frame `0F191C` with glass fills | `2C3537` (flattened) | `3B4345` (flattened) | macOS's | macOS's |
+| Web light | paper `FFFFFF`, paper-2 `F6F7F9`, line `E4E6EB` | `FFFFFF` | `F6F7F9` | `E4E6EB` | `335C8C` |
+| Web dark | paper `121418`, paper-2 `16191E`, line `262A31` | `121418` | `16191E` | `262A31` | `A9C8EE` |
+
+The web page's ink is `16181D` / `E6E4E0`, ink-2 `5A606B` / `A3A8B2`, ink-3 `717780` / `787E8A`.

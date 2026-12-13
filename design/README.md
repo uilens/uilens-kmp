@@ -2,16 +2,17 @@
 
 The catalog window of UILens KMP is designed in Figma. This folder describes that design for an agent that has no Figma at hand, and links every screen for one that has.
 
-- File: [UILens KMP](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP), page "Catalog window". File key `6kv8BFiELyQpeqB5UZDx2S`.
+- File: [UILens](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens), file key `6kv8BFiELyQpeqB5UZDx2S`. One page per platform: "UILens macOS", "UILens Windows", "UILens Linux" and "UILens Web". Each page has the sections 01 Catalog and stories, 02 Catalog states, 03 Canvas and zoom, 04 Test runner, 05 Control reference, and the three others 06 Platform-specific scenarios.
 - Built on the Pyrlyn UIkit: its colour variables, its type styles and its components.
 - Two themes, light and dark. Every screen exists in both.
-- Drawn at 1320×860, the size the desktop app opens its window at.
+- Drawn at 1320×860, the size the desktop app opens its window at; Windows and Linux add their title bar above it.
+- In the code each page is a `ManagerLook` (`Look.kt`): the desktop app takes the one of the system it runs on, and `-Puilens.look=windows` (or `macos`, `linux`, `web`) on `uilensRun` picks another, to review a page on any machine.
 
 | File | Holds |
 | --- | --- |
 | [`tokens.md`](tokens.md) | Colours in both themes, type, the sizes used more than once, and the name each has in the code |
 | [`components.md`](components.md) | Every part of the window: what it is made of, its sizes and states, and the file that draws it |
-| [`screens.md`](screens.md) | The twenty screens, each with a link to its light and its dark frame, and how to get the same screen in the running catalog |
+| [`screens.md`](screens.md) | The twenty-two screens, each with a link to its light and its dark frame, and how to get the same screen in the running catalog |
 
 ## Frame index for agents
 
@@ -19,7 +20,7 @@ The catalog window of UILens KMP is designed in Figma. This folder describes tha
 · [Figma design file](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP)
 · [Detailed reproduction steps](screens.md)
 
-All frames below describe the catalog on the **Catalog window** page. Use the matching theme and story state when reviewing code or screenshot evidence. These are design references, not claims that an unimplemented state has shipped.
+The frames in this table are on the **UILens macOS** page, the reference look; the other pages repeat them in their own look. The table after it gives the frames of each page that differ most between platforms. Use the matching theme and story state when reviewing code or screenshot evidence. These are design references, not claims that an unimplemented state has shipped.
 
 | Screen / state | Use it to review | Light | Dark |
 | --- | --- | --- | --- |
@@ -41,6 +42,23 @@ All frames below describe the catalog on the **Catalog window** page. Use the ma
 | 15. Empty project | Project opened without any registered stories. | [14:3610](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-3610) | [14:3742](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-3742) |
 | Control sheets | Reference for individual control states, labels, and focus styling. | [6:259](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-259) | [6:463](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-463) |
 
+### Platform pages
+
+| Page | Button / Default | Tests · failed screenshot | Tests · metrics, accept | Tests · diff viewer |
+| --- | --- | --- | --- | --- |
+| UILens macOS `0:1` | [`4:139`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=4-139) · [`4:374`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=4-374) | [`59:3131`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=59-3131) · [`59:3991`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=59-3991) | [`92:3709`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-3709) · [`92:4365`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4365) | [`92:4012`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4012) · [`92:4668`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4668) |
+| UILens Windows `63:3709` | [`65:7597`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7597) · [`65:7617`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7617) | [`65:7657`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7657) · [`65:7695`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7695) | [`94:8468`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-8468) · [`94:9134`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-9134) | [`94:8778`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-8778) · [`94:9444`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-9444) |
+| UILens Linux `63:5435` | [`65:7749`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7749) · [`65:7771`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7771) | [`65:7815`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7815) · [`65:7857`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7857) | [`94:13970`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-13970) · [`94:14636`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-14636) | [`94:14280`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-14280) · [`94:14946`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-14946) |
+| UILens Web `64:7161` | [`65:7877`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7877) · [`65:7891`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7891) | [`65:7919`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7919) · [`65:7945`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=65-7945) | [`94:19196`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-19196) · [`94:19850`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-19850) | [`94:19500`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-19500) · [`94:20154`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=94-20154) |
+
+Each cell is light · dark. What changes from page to page is listed in [`tokens.md`](tokens.md) (surfaces and accent) and [`components.md`](components.md) (heading, search field, the main button of a panel, the switch, the web app bar).
+
+To compare the code with these frames without a window, run the sample's shots; they write every look in both themes to `samples/design-system/build/uilens/looks` and the Tests panel with the diff viewer to `samples/design-system/build/uilens/diff`:
+
+```bash
+UILENS_LOOK_SHOTS=1 ./gradlew -p samples/design-system jvmTest --tests '*ShotsTest' --rerun
+```
+
 ## How to use it
 
 - Changing how the catalog looks: read `components.md` for the part, take colours and type from `tokens.md`, and open the frame from `screens.md` that shows the part in use. In the code the colours are `ManagerColors` and the type is `ManagerType`, both in `uilens-manager/src/commonMain/kotlin/io/github/uilens/kmp/manager/Theme.kt`. A part does not name a colour of its own: it takes one from the theme.
@@ -54,14 +72,16 @@ All frames below describe the catalog on the **Catalog window** page. Use the ma
 | What | Design | Code | Why |
 | --- | --- | --- | --- |
 | Typefaces | Inter, and Roboto Mono for code | The platform's own sans-serif and monospace faces, at the design's sizes, weights and line heights | The manager ships no font files |
-| Window frame | A window with round corners (26) and the three window buttons at the top of the sidebar | On macOS the content is drawn under a transparent title bar and the sidebar leaves 20 free at its top; the buttons and the corners are the system's. On other systems the window keeps the system's title bar and the sidebar starts with the heading | A window draws its own buttons only by giving up the system's behaviour |
+| Window frame | macOS: round corners (26) and the three window buttons at the top of the sidebar. Windows and Linux: a title bar of 44 and 42 with "UILens" and the platform's caption buttons | On macOS the content is drawn under a transparent title bar and the sidebar leaves 20 free at its top; the buttons and the corners are the system's. On Windows and Linux the window keeps the system's own title bar, titled "UILens", and the sidebar starts with the heading | A window draws its own buttons only by giving up the system's behaviour |
+| Translucent surfaces | Windows: panels of white at 50 % (dark: `3A3A3A` at 30 %) on the window; Linux: glass fills over the frame colour | Each is flattened onto the colour under it, an opaque colour in `LookColors` | Compose draws no system backdrop (Mica, blur), so a translucent fill would show the desktop or nothing |
+| The diff viewer on Windows | Drawn on an opaque copy of the window colour | The same: the viewer is opaque in every look | The page's window colour is itself translucent |
 | Keyboard's place in the tree | Not drawn | The row the arrow keys are on has a 1 outline in `accent` while it is not the selected row | The tree is used from the keyboard, and the place has to be seen |
 | Row under the pointer | Not drawn | A tree row under the pointer is filled with `fill` | The same |
 | Shadow of the options of a select | Two shadows: 0/16 blur 40 black 40 %, 0/1 blur 3 black 24 % | One elevation shadow of 16 | Foundation draws one shadow for an elevation |
 | Colour wheel and its two bars | Drawn in the kit's look | Drawn by `colorpicker-compose`, with the design's sizes, a hairline in `border` round the bars and ring thumbs | The wheel is a library's; only what it lets be set is set |
 | Faces of the sample's stories | Inter | The platform's face | The same as for the manager |
 | A popup of a screen | Not drawn | Opens at its anchor at every zoom, drawn at the screen's own density: the same size as the screen only at 1:1 px | A popup is a layer of the window, outside the scaled screen; scaling it too would need its own window per zoom |
-| The Tests panel's images | Small copies of the screen | The PNG files the test wrote, scaled to 96 high | The design has no images to show |
+| The Tests panel's images | Small copies of the screen | The PNG files the test wrote, scaled to 96 high; in the viewer, at full size with square pixels | The design has no images to show |
 
 ## What the design does not say
 
@@ -70,3 +90,6 @@ Nothing here is drawn in a frame. The code decides, and a later design may repla
 - Scrolling: the tree, the controls and the actions scroll without a visible bar.
 - Focus in a text field: the caret alone.
 - Windows narrower than the design: the toolbar and the panels scroll; nothing reflows.
+- The diff viewer's other modes: Overlay puts the actual image over the golden with an opacity slider (0–100 %, 50 at first); Swipe shows the golden left of a line in `accent` and the actual image right of it, with the same slider for where the line is; Diff shows the diff image alone. The slider and its percent sit in the toolbar after the modes. Diff is not offered when the sizes differ and there is no diff image.
+- The viewer's zoom: the steps of the canvas toolbar (25 % to 400 %), where 100 % is one pixel of the image on one pixel of the screen; Fit is shown as the word, and its button only when another zoom is on. Jump to change zooms in until the box takes at most 60 % of the room, then scrolls it to the middle.
+- After Accept: "Writing the golden…", then "The golden is written. Run the test again to check it.", or why it was not written in `error`, with Accept as golden offered again.

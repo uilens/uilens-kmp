@@ -1,6 +1,6 @@
 # Screens
 
-The frames of the page "Catalog window" in the [Figma file](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP). Each screen is one window of 1320 × 860 and exists twice, in the light and in the dark theme; the two differ in colours only.
+The frames of the page "UILens macOS" in the [Figma file](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens); the Windows, Linux and Web pages repeat them in their own look, and [`README.md`](README.md) lists the frames of theirs that differ most. Each screen is one window of 1320 × 860 and exists twice, in the light and in the dark theme; the two differ in colours only.
 
 A link opens the frame. The text of a link is the node id to pass to a Figma tool together with the file key `6kv8BFiELyQpeqB5UZDx2S`.
 
@@ -28,6 +28,8 @@ Every screen shows the catalog of `samples/design-system`. "To get it" is what t
 | 17 | Contacts / Error · screen at 100%, scrolled | [`57:2999`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=57-2999) | [`59:3749`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3749) | `design-system/screens/contacts--error` |
 | 18 | Tests · running | [`58:3239`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=58-3239) | [`59:3860`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3860) | `design-system/screens/contacts--error` |
 | 19 | Tests · failed screenshot, diff | [`59:3131`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3131) | [`59:3991`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3991) | `design-system/screens/contacts--error` |
+| 20 | Tests · failed screenshot, metrics, accept | [`92:3709`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-3709) | [`92:4365`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4365) | `design-system/screens/contacts--error` |
+| 21 | Tests · diff viewer, side by side | [`92:4012`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4012) | [`92:4668`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4668) | `design-system/screens/contacts--error` |
 | | Control sheets: every control in every state | [`6:259`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-259) | [`6:463`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-463) | |
 
 ## 0. Button / Default
@@ -189,6 +191,22 @@ Light [`59:3131`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP
 Shows: A failed screenshot check after a run: ✕ in the tree and on the group, Rerun for exactly this test, the time, the message, the golden, the actual image and the diff, and the trace.
 
 To get it: Write a message to `samples/design-system/build/uilens/demo-message.txt`, open the Tests tab and run the group TestsPanelDemo. Delete the file and click Rerun to see the test pass.
+
+## 20. Tests · failed screenshot, metrics, accept
+
+Light [`92:3709`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-3709) · dark [`92:4365`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4365)
+
+Shows: The details of a failed screenshot check with what the check measured under the message: the changed pixels of all of them, their share and the box round them ("2,431 of 2,962,440 pixels differ (0.08%) · in 132×24 at 129,580"). Under the images, Compare, and Accept as golden after its first click: it asks "Write the actual image over <golden>.png?" with Accept and Cancel. Only Accept writes the golden.
+
+To get it: As for 19, then click Accept as golden in the details.
+
+## 21. Tests · diff viewer, side by side
+
+Light [`92:4012`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4012) · dark [`92:4668`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens?node-id=92-4668)
+
+Shows: The diff viewer over the whole window (under the system title bar on Windows and Linux, over the app bar on the web): "Compare with golden" and the test, Accept as golden and Close; the modes Side by side, Overlay, Swipe and Diff; Jump to change; the zoom − Fit +; the metrics; then the golden and the actual image at Fit on `editor`, the box of the change outlined in `error` in both.
+
+To get it: As for 19, then click Compare, or click one of the images. Esc or Close shuts the viewer.
 
 ## Control sheets
 
