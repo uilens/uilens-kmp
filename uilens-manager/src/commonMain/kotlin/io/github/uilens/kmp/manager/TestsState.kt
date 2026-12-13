@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.uilens.kmp.core.ArtifactRole
 import io.github.uilens.kmp.core.StoryId
+import io.github.uilens.kmp.core.TestArtifact
 import io.github.uilens.kmp.core.TestEvent
 import io.github.uilens.kmp.core.TestId
 import io.github.uilens.kmp.core.TestNode
@@ -41,6 +42,71 @@ public interface TestAdapter {
      * [TestEvent.Done].
      */
     public fun run(ids: Set<TestId>): Flow<TestEvent>
+
+    /**
+     * Writes [actual], the image a failed screenshot check made, over [golden], the image it was
+     * checked against, because the user asked for it. A run never writes a golden; this is the
+     * only way the catalog changes one.
+     *
+     * @return null when the golden was written; otherwise why it was not, for the user to read.
+     */
+    public suspend fun acceptGolden(
+        golden: TestArtifact,
+        actual: TestArtifact,
+    ): String? = "$name does not change goldens"
+}
+
+/** Where the user's "Accept as golden" on a test stands. */
+internal sealed interface Acceptance {
+    data object Writing : Acceptance
+
+    data object Written : Acceptance
+
+    data class Refused(
+        val reason: String,
+    ) : Acceptance
+}
+
+/** The golden and the actual image of a failed screenshot check in [result], when it has both. */
+internal fun goldenPair(result: TestResult?): Pair<TestArtifact, TestArtifact>? {
+    val artifacts = result?.takeIf { it.status == TestStatus.Failed }?.artifacts.orEmpty()
+    val golden = artifacts.firstOrNull { it.role == ArtifactRole.Expected }
+    val actual = artifacts.firstOrNull { it.role == ArtifactRole.Actual }
+    return if (golden != null && actual != null) golden to actual else null
+}
+
+/** The user's "Accept as golden" on each test, and the writing of it through [adapter]. */
+@Stable
+internal class Acceptances(
+    private val adapter: TestAdapter,
+    private val scope: CoroutineScope,
+) {
+    private val states = mutableStateMapOf<TestId, Acceptance>()
+
+    operator fun get(id: TestId): Acceptance? = states[id]
+
+    /**
+     * Writes the actual image of the failed screenshot check [id], whose result is [result],
+     * over its golden, once. The result stays as it was: it is the next run that says whether
+     * the screen now matches.
+     */
+    fun accept(
+        id: TestId,
+        result: TestResult?,
+    ) {
+        val (golden, actual) = goldenPair(result) ?: return
+        if (states[id] == Acceptance.Writing || states[id] == Acceptance.Written) return
+        states[id] = Acceptance.Writing
+        scope.launch { states[id] = adapter.acceptGolden(golden, actual)?.let(Acceptance::Refused) ?: Acceptance.Written }
+    }
+
+    fun forget(id: TestId) {
+        states -= id
+    }
+
+    fun keepOnly(ids: Set<TestId>) {
+        states.keys.retainAll(ids)
+    }
 }
 
 /**
@@ -62,6 +128,7 @@ internal class TestsState(
 
     private val statuses = mutableStateMapOf<TestId, TestStatus>()
     private val results = mutableStateMapOf<TestId, TestResult>()
+    val acceptances = Acceptances(adapter, scope)
 
     var selected: TestId? by mutableStateOf(null)
         private set
@@ -151,6 +218,7 @@ internal class TestsState(
         for (id in asked) {
             statuses[id] = TestStatus.Queued
             results -= id
+            acceptances.forget(id)
         }
         running = true
         job =
@@ -193,6 +261,7 @@ internal class TestsState(
                 val known = event.nodes.map { it.id }.toSet()
                 statuses.keys.retainAll(known + asked)
                 results.keys.retainAll(known + asked)
+                acceptances.keepOnly(known)
                 if (selected !in known) selected = null
             }
 
@@ -295,6 +364,23 @@ internal object TestsTag {
     const val DETAILS = "tests-details"
     const val RUN_SELECTED = "tests-run-selected"
     const val MESSAGE = "tests-message"
+    const val METRICS = "tests-metrics"
+    const val ACCEPT = "tests-accept"
+    const val ACCEPT_CONFIRM = "tests-accept-confirm"
+    const val ACCEPT_CANCEL = "tests-accept-cancel"
+    const val ACCEPTANCE = "tests-acceptance"
+    const val VIEWER_OPEN = "tests-viewer-open"
+    const val VIEWER = "diff-viewer"
+    const val VIEWER_CLOSE = "diff-viewer-close"
+    const val VIEWER_JUMP = "diff-viewer-jump"
+    const val VIEWER_METRICS = "diff-viewer-metrics"
+    const val VIEWER_ZOOM = "diff-viewer-zoom"
+    const val VIEWER_ZOOM_IN = "diff-viewer-zoom-in"
+    const val VIEWER_ZOOM_OUT = "diff-viewer-zoom-out"
+    const val VIEWER_FIT = "diff-viewer-fit"
+
+    /** An image in the viewer: "Golden", "Actual" or "Diff". */
+    fun picture(name: String): String = "diff-picture:$name"
 
     fun row(id: TestId): String = "test:$id"
 

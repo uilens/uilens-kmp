@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -78,7 +79,7 @@ internal interface ManagerColors {
         }
 }
 
-private object LightColors : ManagerColors {
+internal object LightManagerColors : ManagerColors {
     override val editor = Color(0xFFFFFFFF)
     override val chrome = Color(0xFFF4F5F7)
     override val elevated = Color(0xFFFFFFFF).copy(alpha = 0.97f)
@@ -102,7 +103,7 @@ private object LightColors : ManagerColors {
     override val busy = Color(0xFF6A5CD8)
 }
 
-private object DarkColors : ManagerColors {
+internal object DarkManagerColors : ManagerColors {
     override val editor = Color(0xFF1F1F24)
     override val chrome = Color(0xFF1B1D22)
     override val elevated = Color(0xFF262B37).copy(alpha = 0.97f)
@@ -126,21 +127,32 @@ private object DarkColors : ManagerColors {
     override val busy = Color(0xFFBCB2FF)
 }
 
-private val LocalManagerColors = staticCompositionLocalOf<ManagerColors> { LightColors }
+private val LocalManagerColors = staticCompositionLocalOf<ManagerColors> { LightManagerColors }
 
 internal object ManagerTheme {
     val colors: ManagerColors
         @Composable
         @ReadOnlyComposable
         get() = LocalManagerColors.current
+
+    /** The parts the look of the catalog draws its own way. */
+    val parts: LookParts
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalLookParts.current
 }
 
 @Composable
 internal fun ManagerTheme(
     dark: Boolean,
+    look: ManagerLook = ManagerLook.MacOS,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalManagerColors provides if (dark) DarkColors else LightColors, content = content)
+    CompositionLocalProvider(
+        LocalManagerColors provides lookColors(look, dark),
+        LocalLookParts provides lookParts(look, dark),
+        content = content,
+    )
 }
 
 /**
@@ -219,8 +231,55 @@ internal fun OutlinedButton(
     )
 }
 
+/** The main button of a panel, such as "Reset all", in the way the look draws it. */
+@Composable
+internal fun PanelButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    when (val look = ManagerTheme.parts.panelButton) {
+        ButtonLook.Outline -> {
+            OutlinedButton(text, modifier, onClick)
+        }
+
+        is ButtonLook.Text -> {
+            val shape = RoundedCornerShape(look.corner)
+            Label(
+                text,
+                modifier
+                    .height(PanelButtonHeight)
+                    .clip(shape)
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .padding(horizontal = Inset)
+                    .wrapContentHeight(),
+                ManagerType.body.copy(fontSize = PanelButtonText),
+                look.color,
+            )
+        }
+
+        is ButtonLook.Box -> {
+            val shape = RoundedCornerShape(look.corner)
+            Label(
+                text,
+                modifier
+                    .height(PanelButtonHeight)
+                    .clip(shape)
+                    .background(look.fill)
+                    .border(Hairline, look.border, shape)
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .padding(horizontal = Inset)
+                    .wrapContentHeight(),
+                ManagerType.callout,
+            )
+        }
+    }
+}
+
 internal val Inset = 12.dp
 internal val Hairline = 1.dp
 internal val HeaderHeight = 40.dp
 internal val ButtonHeight = 24.dp
 private val ButtonPadding = 10.dp
+private val PanelButtonHeight = 30.dp
+private val PanelButtonText = 14.sp

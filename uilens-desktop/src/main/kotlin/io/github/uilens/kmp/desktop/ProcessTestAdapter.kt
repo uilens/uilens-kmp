@@ -1,5 +1,6 @@
 package io.github.uilens.kmp.desktop
 
+import io.github.uilens.kmp.core.TestArtifact
 import io.github.uilens.kmp.core.TestEvent
 import io.github.uilens.kmp.core.TestId
 import io.github.uilens.kmp.manager.TestAdapter
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -65,6 +67,11 @@ public class ProcessTestAdapter(
     override fun discover(): Flow<TestEvent> = session(emptySet())
 
     override fun run(ids: Set<TestId>): Flow<TestEvent> = session(ids)
+
+    override suspend fun acceptGolden(
+        golden: TestArtifact,
+        actual: TestArtifact,
+    ): String? = withContext(Dispatchers.IO) { acceptGolden(setup.workingDirectory?.let(Path::of), golden, actual) }
 
     private fun session(ids: Set<TestId>): Flow<TestEvent> =
         flow {

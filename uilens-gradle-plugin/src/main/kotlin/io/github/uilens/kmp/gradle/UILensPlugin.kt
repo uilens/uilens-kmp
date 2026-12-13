@@ -7,8 +7,10 @@ import org.gradle.api.Project
 import org.gradle.api.attributes.Usage
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.JavaExec
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.testing.Test
 import org.gradle.process.CommandLineArgumentProvider
@@ -152,6 +154,13 @@ private class Wiring(
             task.argumentProviders.add(CommandLineArgumentProvider { listOf(registry.get(), state.get(), setupPath.get()) })
             task.doFirst(WarnWithoutHotReload(project.provider { hotReload.missing.takeUnless { hotReload.off } }))
         }
+        // Either run passes on the look a reviewer asks for with -Puilens.look, to see another
+        // platform's look on this machine.
+        val look = LookArgument(project.providers.gradleProperty(LOOK_PROPERTY))
+        project.tasks
+            .withType(JavaExec::class.java)
+            .matching { it.name == TASK_RUN_PLAIN || it.name == HotReload.TASK }
+            .configureEach { it.jvmArgumentProviders.add(look) }
         // Two runs and a task that picks one, not one task that changes its mind: whether hot
         // reload can be used is known only once every plugin is applied, and a hot run cannot be
         // turned into a plain one after that.
@@ -215,6 +224,7 @@ private class Wiring(
         const val COMMON = "common"
         const val DEFAULT_HIERARCHY_PROPERTY = "kotlin.mpp.applyDefaultHierarchyTemplate"
         const val GROUP = "uilens"
+        const val LOOK_PROPERTY = "uilens.look"
         const val GROUP_ID = "io.github.uilens.kmp"
         const val TASK_INDEX = "uilensIndex"
         const val TASK_RUN = "uilensRun"
@@ -245,4 +255,11 @@ private class IndexArguments(
     @get:OutputFile val indexFile: RegularFileProperty,
 ) : CommandLineArgumentProvider {
     override fun asArguments(): Iterable<String> = listOf(registry.get(), indexFile.get().asFile.absolutePath)
+}
+
+/** The system property that tells the catalog which look to draw, when one was asked for. */
+private class LookArgument(
+    @get:Input @get:Optional val look: Provider<String>,
+) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = look.orNull?.let { listOf("-Duilens.look=$it") }.orEmpty()
 }

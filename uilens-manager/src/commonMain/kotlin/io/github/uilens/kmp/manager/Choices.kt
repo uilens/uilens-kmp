@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import io.github.uilens.kmp.core.AlignmentAxis
@@ -54,17 +55,37 @@ internal fun SwitchControl(
     modifier: Modifier = Modifier,
     onChange: (Boolean) -> Unit,
 ) {
-    val colors = ManagerTheme.colors
+    val look = ManagerTheme.parts.switch
+    val toggle = modifier.toggleable(on, role = Role.Switch, onValueChange = onChange)
+    val label = look.stateLabel
+    if (label == null) {
+        SwitchTrack(on, look, toggle)
+    } else {
+        // The word belongs to the switch: a click on it toggles too.
+        Row(toggle, Arrangement.spacedBy(SwitchLabelGap), Alignment.CenterVertically) {
+            SwitchTrack(on, look)
+            Label(if (on) "On" else "Off", style = ManagerType.body.copy(fontSize = SwitchLabelText), color = label)
+        }
+    }
+}
+
+@Composable
+private fun SwitchTrack(
+    on: Boolean,
+    look: SwitchLook,
+    modifier: Modifier = Modifier,
+) {
+    val border = look.offBorder?.takeUnless { on }
     Box(
         modifier
-            .size(SwitchWidth, SwitchHeight)
+            .size(look.width, look.height)
             .clip(CircleShape)
-            .background(if (on) colors.accent else colors.borderStrong)
-            .toggleable(on, role = Role.Switch, onValueChange = onChange)
-            .padding(SwitchInset),
+            .background(if (on) look.on else look.off)
+            .then(if (border != null) Modifier.border(Hairline, border, CircleShape) else Modifier)
+            .padding((look.height - look.knob) / 2),
         if (on) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
-        Box(Modifier.size(SwitchHeight - SwitchInset * 2).clip(CircleShape).background(colors.onAccent))
+        Box(Modifier.size(look.knob).clip(CircleShape).background(if (on) look.knobOn else look.knobOff))
     }
 }
 
@@ -202,7 +223,7 @@ internal fun AlignmentControl(
 }
 
 @Composable
-private fun Segments(
+internal fun Segments(
     name: String,
     options: List<Pair<String, Any>>,
     value: Any?,
@@ -251,9 +272,8 @@ internal fun Cell(
     }
 }
 
-private val SwitchWidth = 36.dp
-private val SwitchHeight = 20.dp
-private val SwitchInset = 2.dp
+private val SwitchLabelGap = 12.dp
+private val SwitchLabelText = 14.sp
 private val OptionsHeight = 240.dp
 private val OptionsPadding = 4.dp
 private val OptionsShadow = 16.dp

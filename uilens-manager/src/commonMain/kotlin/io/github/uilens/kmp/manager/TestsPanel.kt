@@ -58,6 +58,7 @@ import io.github.uilens.kmp.core.StoryId
 import io.github.uilens.kmp.core.TestArtifact
 import io.github.uilens.kmp.core.TestId
 import io.github.uilens.kmp.core.TestNode
+import io.github.uilens.kmp.core.TestResult
 import io.github.uilens.kmp.core.TestStatus
 
 /**
@@ -315,7 +316,7 @@ private fun TestDetails(
                 lines = MESSAGE_LINES,
             )
         }
-        result?.artifacts?.takeIf { it.isNotEmpty() }?.let { Artifacts(it, loadImage) }
+        result?.let { ScreenshotCheck(state, node, it, loadImage) }
         result?.trace?.let {
             Label(
                 it.lineSequence().take(TRACE_LINES).joinToString("\n"),
@@ -340,45 +341,6 @@ private fun groupSummary(
     return TestStatus.entries.filter { it in counts }.joinToString(" · ") { "${counts[it]} ${it.word.lowercase()}" }
 }
 
-/** The images of a screenshot check side by side, each with its role under it. */
-@Composable
-private fun ColumnScope.Artifacts(
-    artifacts: List<TestArtifact>,
-    loadImage: ((String) -> ImageBitmap?)?,
-) {
-    val colors = ManagerTheme.colors
-    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(LineGap)) {
-        for (artifact in artifacts.sortedBy { it.role.ordinal }) {
-            Column(Modifier.weight(1f).testTag(TestsTag.artifact(artifact.role)), Arrangement.spacedBy(ArtifactGap)) {
-                val image = remember(artifact.path) { loadImage?.invoke(artifact.path) }
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(ArtifactHeight)
-                        .clip(ArtifactShape)
-                        .border(Hairline, colors.border, ArtifactShape)
-                        .background(colors.editor)
-                        .clickable(enabled = false) {},
-                    Alignment.Center,
-                ) {
-                    if (image != null) {
-                        Image(image, artifact.role.name, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                    } else {
-                        Label(
-                            artifact.path.substringAfterLast('/'),
-                            Modifier.padding(ArtifactGap),
-                            ManagerType.caption,
-                            colors.muted,
-                            lines = 3,
-                        )
-                    }
-                }
-                Label(artifact.role.name, style = ManagerType.caption, color = colors.muted)
-            }
-        }
-    }
-}
-
 private val TabGap = 4.dp
 private val ToolbarPadding = 8.dp
 private val LineHeight = 28.dp
@@ -388,9 +350,6 @@ private val Indent = 14.dp
 private val LineShape = RoundedCornerShape(6.dp)
 private val DetailsHeight = 320.dp
 private val DetailGap = 6.dp
-private val ArtifactGap = 4.dp
-private val ArtifactHeight = 96.dp
-private val ArtifactShape = RoundedCornerShape(6.dp)
 private const val PROBLEM_LINES = 6
 private const val MESSAGE_LINES = 4
 private const val TRACE_LINES = 8

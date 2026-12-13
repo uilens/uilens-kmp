@@ -32,18 +32,21 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.uilens.kmp.core.StoryEntry
 import io.github.uilens.kmp.runtime.ArgsState
 import io.github.uilens.kmp.runtime.StoryHost
 import io.github.uilens.kmp.runtime.StoryHostState
 
 internal const val HEADER_TAG = "story-header"
+internal const val APP_BAR_TAG = "app-bar"
 
 /**
  * The catalog: the sidebar with the stories of [state] and the one that is picked, which runs in
@@ -55,6 +58,7 @@ internal const val HEADER_TAG = "story-header"
  * @param tests the project's tests, for the Tests panel next to the controls; none by default.
  * @param loadImage reads an image a test left, such as the diff of a screenshot check.
  * @param dark whether the manager draws in its dark theme; the system's theme by default.
+ * @param look the platform the manager dresses for; the macOS look by default.
  */
 @Composable
 public fun Manager(
@@ -65,11 +69,13 @@ public fun Manager(
     tests: TestAdapter? = null,
     loadImage: ((String) -> ImageBitmap?)? = null,
     dark: Boolean = isSystemInDarkTheme(),
+    look: ManagerLook = ManagerLook.MacOS,
 ) {
     ManagerShell(
         state,
         modifier,
         dark = dark,
+        look = look,
         host = host,
         windowButtons = windowButtons,
         tests = tests,
@@ -89,52 +95,76 @@ internal fun ManagerShell(
     state: ManagerState,
     modifier: Modifier = Modifier,
     dark: Boolean = isSystemInDarkTheme(),
+    look: ManagerLook = ManagerLook.MacOS,
     host: StoryHostState? = null,
     windowButtons: Dp = 0.dp,
     tests: TestAdapter? = null,
     loadImage: ((String) -> ImageBitmap?)? = null,
     story: @Composable (StoryEntry) -> Unit,
 ) {
-    ManagerTheme(dark) {
+    ManagerTheme(dark, look) {
         val colors = ManagerTheme.colors
         val searchFocus = remember { FocusRequester() }
         val shown = state.selectedStory
-        Row(
+        Column(
             modifier
                 .fillMaxSize()
                 .background(colors.editor)
-                .onPreviewKeyEvent { event -> event.isSearchShortcut.also { if (it) searchFocus.requestFocus() } },
+                .onPreviewKeyEvent { event -> event.isSearchShortcut.also { if (it) searchFocus.requestFocus() } }
+                // After the children: a field that takes the slash as text keeps it.
+                .onKeyEvent { event -> event.isSlash.also { if (it) searchFocus.requestFocus() } },
         ) {
-            Sidebar(state, searchFocus, Modifier.width(SidebarWidth).fillMaxHeight(), windowButtons)
-            Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                if (shown == null) {
-                    Label("This project has no stories yet.", Modifier.padding(Inset), color = colors.muted)
-                } else {
-                    StoryHeader(shown)
-                    Rule()
-                    // The toolbar starts again with each story: text typed in it is about that story.
-                    key(shown.id) { CanvasToolbar(state.canvas, shown.id, viewport = shown.viewport) }
-                    Rule()
-                    Canvas(state.canvas.of(shown.id), Modifier.weight(1f).fillMaxWidth(), shown.viewport) { story(shown) }
-                    host?.let {
+            ManagerTheme.parts.appBar?.let { AppBar(it) }
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                Sidebar(state, searchFocus, Modifier.width(SidebarWidth).fillMaxHeight(), windowButtons)
+                Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    if (shown == null) {
+                        Label("This project has no stories yet.", Modifier.padding(Inset), color = colors.muted)
+                    } else {
+                        StoryHeader(shown)
                         Rule()
-                        ActionsPanel(it.actions, shown.id, Modifier.fillMaxWidth().height(ActionsHeight))
+                        // The toolbar starts again with each story: text typed in it is about that story.
+                        key(shown.id) { CanvasToolbar(state.canvas, shown.id, viewport = shown.viewport) }
                         Rule()
-                        StatusLine(it.telemetry, shown.id, Modifier.fillMaxWidth())
+                        Canvas(state.canvas.of(shown.id), Modifier.weight(1f).fillMaxWidth(), shown.viewport) { story(shown) }
+                        host?.let {
+                            Rule()
+                            ActionsPanel(it.actions, shown.id, Modifier.fillMaxWidth().height(ActionsHeight))
+                            Rule()
+                            StatusLine(it.telemetry, shown.id, Modifier.fillMaxWidth())
+                        }
                     }
                 }
-            }
-            val running = shown?.let { host?.instance(it.id) }
-            if (shown != null && tests != null) {
-                Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
-                SidePanel(shown, running?.args, tests, loadImage, Modifier.width(PanelWidth).fillMaxHeight())
-            } else if (running != null) {
-                Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
-                ControlsPanel(running.args, Modifier.width(PanelWidth).fillMaxHeight())
+                val running = shown?.let { host?.instance(it.id) }
+                if (shown != null && tests != null) {
+                    Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
+                    SidePanel(shown, running?.args, tests, loadImage, Modifier.width(PanelWidth).fillMaxHeight())
+                } else if (running != null) {
+                    Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
+                    ControlsPanel(running.args, Modifier.width(PanelWidth).fillMaxHeight())
+                }
             }
         }
     }
+}
+
+/** The bar of the web look over the whole catalog: its name, and what it is. */
+@Composable
+private fun AppBar(look: AppBarLook) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(AppBarHeight)
+            .background(look.fill)
+            .padding(horizontal = AppBarPadding)
+            .testTag(APP_BAR_TAG),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Label("UILens", Modifier.weight(1f), ManagerType.heading.copy(fontSize = AppBarName), look.name)
+        Label("Component explorer", style = ManagerType.small, color = look.context)
+    }
+    Box(Modifier.fillMaxWidth().height(Hairline).background(look.border))
 }
 
 /** The controls of [story] and the project's tests, as two tabs in one place. */
@@ -194,7 +224,14 @@ private fun StoryHeader(story: StoryEntry) {
 private val KeyEvent.isSearchShortcut: Boolean
     get() = type == KeyEventType.KeyDown && key == Key.K && (isCtrlPressed || isMetaPressed)
 
+/** The slash, as the web does it, goes to the search field when nothing else takes it. */
+private val KeyEvent.isSlash: Boolean
+    get() = type == KeyEventType.KeyDown && key == Key.Slash && !isCtrlPressed && !isMetaPressed
+
 private val SidebarWidth = 280.dp
+private val AppBarHeight = 48.dp
+private val AppBarPadding = 20.dp
+private val AppBarName = 14.sp
 private val PanelWidth = 300.dp
 private val ActionsHeight = 180.dp
 private val HeaderGap = 8.dp

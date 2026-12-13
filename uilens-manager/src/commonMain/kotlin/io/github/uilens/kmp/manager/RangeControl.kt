@@ -62,7 +62,7 @@ internal fun RangeControl(
 }
 
 @Composable
-private fun Slider(
+internal fun Slider(
     range: Control.Range,
     value: Double,
     modifier: Modifier = Modifier,

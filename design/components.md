@@ -89,7 +89,9 @@ Takes the place of the controls panel, 300 wide on `chrome`, when the catalog ha
 
 - **Toolbar.** Padding 8, gap 4: an outlined button "Run story (n)" with the number of tests about the story on show, "Run all", and a chip "This story" that lists only those tests. A problem (the tests did not compile, the JVM did not start or ended early) is written under it in `small`, `error`.
 - **Tree.** Rows of 28, corner 6, padding 8 at the sides, gap 6, 14 further in for each level, as the sidebar's. A group (a class, a parameterized test) has a chevron that folds it and its name in `callout`; a test its name in `body`. At the right the time of the last run in `caption`, `muted`, and the status mark: a glyph 14 wide in `smallStrong` — ○ not run, ◷ queued, ▶ running, ✓ passed, ✕ failed, ⊘ skipped, ■ cancelled — in `ok` for passed, `error` for failed, `accentInk` for queued and running, `muted` otherwise. A group shows the worst status under it. Selected: fill `selection`. The keyboard: the arrows move, Left and Right fold and unfold, Enter runs; a double click runs.
-- **Details.** Under a hairline, 320 high, padding 12, gap 6, scrolls. The mark and the status word in `callout` in the status colour, and at the right "Run" or "Rerun" for exactly this test or group; the name in `callout`; the class and method in `caption`, `muted`; "Took 1.2 s" in `small`, `muted`, or for a group how many passed, failed and were skipped; the message of a failure in `small`, `error`; the images of a screenshot check (Expected, Actual, Diff), each 96 high, corner 6, outline `border`, on `editor`, with its role in `caption`, `muted`; then the trace in `code`, `muted`. Nothing selected: "Select a test to see how it ran." in `body`, `muted`.
+- **Details.** Under a hairline, 320 high, padding 12, gap 6, scrolls. The mark and the status word in `callout` in the status colour, and at the right "Run" or "Rerun" for exactly this test or group; the name in `callout`; the class and method in `caption`, `muted`; "Took 1.2 s" in `small`, `muted`, or for a group how many passed, failed and were skipped; the message of a failure in `small`, `error`; the images of a screenshot check (Expected, Actual, Diff), each 96 high, corner 6, outline `border`, on `editor`, with its role in `caption`, `muted`; under the message, for a screenshot check, the metrics in `small` on up to two lines ("2,431 of 2,962,440 pixels differ (0.08%) · in 132×24 at 129,580"); then Compare and Accept as golden (below); then the trace in `code`, `muted`. A click on an image opens it in the diff viewer: the diff alone, the other two side by side. Nothing selected: "Select a test to see how it ran." in `body`, `muted`.
+- **Accept as golden.** `AcceptGolden` in `ScreenshotCheck.kt`, only for a failed check that left a golden and an actual image. An outlined button; its click asks "Write the actual image over <golden>.png?" in `small` with Accept and Cancel, the words above the buttons in the panel and before them in the viewer. Only Accept writes, through the adapter; then "Writing the golden…" in `muted`, "The golden is written. Run the test again to check it.", or the reason it was not in `error`. The result of the run stays: only the next run says whether the screen matches.
+- **Diff viewer.** `DiffViewer.kt`, a popup over the whole window on `chrome`. A header of 40 (padding 12, gap 8): "Compare with golden" in `callout`, the test in `small`, `muted`, Accept as golden and Close. Under a hairline a toolbar (padding 12 / 8, gap 8): the modes as segments (Side by side, Overlay, Swipe, Diff), for Overlay and Swipe a slider 160 wide with its percent, then at the right Jump to change and the zoom: − , the zoom as a word 40 wide, +, and Fit when another zoom is on. The metrics in `small`, a hairline, then the images on `editor`, padding 24: side by side with "Golden" and "Actual" in `caption`, `muted` over them and 8 between; one over the other for Overlay and Swipe (the swipe line 2 wide in `accent`). Pixels stay square at every zoom. The box of the change is outlined 2 wide in `error`. Esc closes it.
 
 ### Outlined button
 
@@ -105,7 +107,20 @@ Takes the place of the controls panel, 300 wide on `chrome`, when the catalog ha
 
 ### Switch
 
-`SwitchControl` in `Choices.kt`. 36 × 20, a pill. On: `accent`; off: `borderStrong`. A knob of 16 in `onAccent`, 2 from the edge.
+`SwitchControl` in `Choices.kt`, drawn from the look's `SwitchLook` (`Look.kt`). macOS: 36 × 20, a pill; on `accent`, off `borderStrong`, a knob of 16 in `onAccent`, 2 from the edge. Windows: 40 × 20, on `005FB8`, off white with a `767676` outline and a `515151` knob, knob 12, and the word "On" or "Off" at 14 after it, 12 away (a click on the word switches too). Linux: 46 × 26, on `008467`, off `737373`, knob 20. Web: 34 × 20, the track in the page's ink, a knob of 14 in its paper.
+
+## Platform parts
+
+The parts the look changes, all in `Look.kt` and drawn by the part's own file.
+
+| Part | macOS | Windows | Linux | Web |
+| --- | --- | --- | --- | --- |
+| Sidebar heading | "UILens" | "Stories" | "Stories" | "Stories" |
+| Search field | 28 high, corner 6, icon first | 32, corner 4, `FFFFFF` at 70 % with a `000000` 10 % outline, text 14, placeholder `5D5D5D`, the icon at the end; light in both themes, as the page draws it | 38, corner 9, `000000` at 28 % with a white 10 % outline, text 13, a focus ring of 2 in `3DDCB0` | 34, corner 8, paper with a `line` outline, placeholder at 13.5 in ink-3, a "/" key box (corner 4); "/" anywhere moves the focus to it |
+| Main button of a panel (Reset all) | Outlined pill | Text, 14, `005EB8`, corner 4 | Text, `2663A6`, corner 8 | A box 30 high, corner 8, paper with a `line` outline |
+| App bar | None | None (the system title bar) | None (the system title bar) | 48 high on paper with a `line` under it: "UILens" 14 semibold and "Component explorer" 12 in ink-2 |
+
+The buttons of the panels' headers and toolbars (Clear, Run, Rerun, Compare, Close) stay outlined pills on every page.
 
 ### Range
 
