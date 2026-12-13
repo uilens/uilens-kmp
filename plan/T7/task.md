@@ -12,7 +12,7 @@ The brief asks for agents that connect over the internet as well as the local ne
 
 Scope (`research.md` §7, phase 6, and Q7):
 
-- `kstage-relay`: an optional relay and signalling server.
+- `uilens-relay`: an optional relay and signalling server.
 - WebRTC on the desktop and in the browser first, then on Android and iOS. No single library covers all four, so each is its own integration.
 - The web client receives a stream through the desktop app as a broker, or through the relay.
 

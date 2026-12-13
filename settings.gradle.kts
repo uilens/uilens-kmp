@@ -27,14 +27,14 @@ plugins {
     id("shared.settings")
 }
 
-rootProject.name = "kstage"
+rootProject.name = "uilens-kmp"
 
-// Modules are named kstage-<role>.
-include(":kstage-annotations")
-include(":kstage-core")
-include(":kstage-desktop")
-include(":kstage-gradle-plugin")
-include(":kstage-ksp")
-include(":kstage-ksp:fixture")
-include(":kstage-manager")
-include(":kstage-runtime")
+// Modules are named uilens-<role>.
+include(":uilens-annotations")
+include(":uilens-core")
+include(":uilens-desktop")
+include(":uilens-gradle-plugin")
+include(":uilens-ksp")
+include(":uilens-ksp:fixture")
+include(":uilens-manager")
+include(":uilens-runtime")

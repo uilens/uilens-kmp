@@ -13,8 +13,8 @@ A component has to be seen under different themes, locales and screens, and insi
 Scope (`research.md` §7, phase 1, and Q3, Q5):
 
 - A globals toolbar: theme, locale and RTL, font scale, density, viewport.
-- KStage's own locals for theme, locale and insets, with an adapter to Compose Multiplatform, because it has no public override for them in common code.
-- A device catalog with frames KStage draws itself: screen size, pixel ratio, safe areas, cutouts, system bars, orientation. Apple's device artwork may not be embedded.
+- UILens KMP's own locals for theme, locale and insets, with an adapter to Compose Multiplatform, because it has no public override for them in common code.
+- A device catalog with frames UILens KMP draws itself: screen size, pixel ratio, safe areas, cutouts, system bars, orientation. Apple's device artwork may not be embedded.
 - Desktop window chrome drawn for macOS, Windows and Linux: title bar, close, minimize and maximize buttons, menu, focused and inactive states, window size, HiDPI scale, light and dark OS theme.
 
 Done when one story renders in a phone frame, a tablet frame and a desktop window frame, and every toggle above changes the result.

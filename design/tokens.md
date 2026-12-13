@@ -1,6 +1,6 @@
 # Tokens
 
-Colours, type and sizes of the catalog window. The names in the first column are the names of the variables and styles in the Figma file; the code column is the property of `ManagerColors` or `ManagerType` in `kstage-manager/src/commonMain/kotlin/pyrlyn/kstage/manager/Theme.kt`.
+Colours, type and sizes of the catalog window. The names in the first column are the names of the variables and styles in the Figma file; the code column is the property of `ManagerColors` or `ManagerType` in `uilens-manager/src/commonMain/kotlin/io/github/uilens/kmp/manager/Theme.kt`.
 
 Colours are `RRGGBB`; "α" is the opacity of a colour that is not opaque. Sizes are in dp, type in sp.
 
@@ -32,7 +32,7 @@ Colours are `RRGGBB`; "α" is the opacity of a colour that is not opaque. Sizes 
 
 ### State marks
 
-`ManagerColors.of(state)` gives the colour. A state KStage knows is written as a name, a project's own as the project wrote it.
+`ManagerColors.of(state)` gives the colour. A state UILens KMP knows is written as a name, a project's own as the project wrote it.
 
 | State | Written | Colour |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ The kit's face is Inter, and Roboto Mono for code. The code keeps the size, the 
 
 | Figma style | Size / line | Weight | Code | Used for |
 | --- | --- | --- | --- | --- |
-| `Text/Body` semibold | 15 / 18 | 600 | `heading` | "KStage" at the top of the sidebar |
+| `Text/Body` semibold | 15 / 18 | 600 | `heading` | "UILens KMP" at the top of the sidebar |
 | `Text/Callout` medium | 13 / 15.6 | 500 | `callout` | Group rows, the selected story row, the story's name in the header, panel titles, arg names |
 | `UI/Body` | 13 / 18 | 400 | `body` | Story rows, values, the path in the header, hints |
 | `UI/Small` | 12 / 16 | 400 | `small` | The text of the search field |
@@ -74,7 +74,7 @@ The kit's face is Inter, and Roboto Mono for code. The code keeps the size, the 
 
 | What | Size | Code |
 | --- | --- | --- |
-| Window | 1320 × 860 | `WindowSize` in `kstage-desktop/…/Main.kt` |
+| Window | 1320 × 860 | `WindowSize` in `uilens-desktop/…/Main.kt` |
 | Sidebar width | 280 | `Manager.kt` |
 | Controls panel width | 300 | `Manager.kt` |
 | Actions panel height | 180 | `Manager.kt` |

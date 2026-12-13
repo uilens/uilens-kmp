@@ -1,14 +1,14 @@
-# KStage — instructions for agents
+# UILens KMP — instructions for agents
 
-**What this is.** KStage is a UI component explorer and testbed for Kotlin Multiplatform, in the spirit of Storybook (JS) and Widgetbook (Flutter). It shows components and whole pages in isolation from business logic, lets the user change their properties live, and runs pure UI tests against them, on desktop, web and mobile.
+**What this is.** UILens KMP is a UI component explorer and testbed for Kotlin Multiplatform, in the spirit of Storybook (JS) and Widgetbook (Flutter). It shows components and whole pages in isolation from business logic, lets the user change their properties live, and runs pure UI tests against them, on desktop, web and mobile.
 
 If an `AGENTS.md` or `CLAUDE.md` exists higher in the tree, follow it too; on conflict, ask the creator.
 
 ## Status
 
-The Gradle build exists. `kstage-core` holds the story model and the index schema, and `kstage-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `kstage-ksp` finds the stories at build time and generates the registry, and the Gradle plugin `pyrlyn.kstage` wires all of it into a project. `samples/design-system` is a small UI kit with stories that uses KStage as a project would. The desktop app shows the catalog: a sidebar with the stories as a tree, search, a tag filter, the picked story on a canvas whose background, grid, position and zoom are set from a toolbar, a panel that edits the story's args while it runs, a panel that lists the actions the story reported, and a status line with the time a changed arg took to show. `kstageRun` starts it under Compose Hot Reload. The window is built as it is designed in Figma, in a light and a dark theme; `design/` describes the design. The next phase is in `plan/`. The repository is `pyrlyn/kstage` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
+The Gradle build exists. `uilens-core` holds the story model and the index schema, and `uilens-runtime` the DSL that declares stories, the state of their args and the `StoryHost` that shows one; `uilens-ksp` finds the stories at build time and generates the registry, and the Gradle plugin `io.github.uilens.kmp` wires all of it into a project. `samples/design-system` is a small UI kit with stories that uses UILens KMP as a project would. The desktop app shows the catalog: a sidebar with the stories as a tree, search, a tag filter, the picked story on a canvas whose background, grid, position and zoom are set from a toolbar, a panel that edits the story's args while it runs, a panel that lists the actions the story reported, and a status line with the time a changed arg took to show. `uilensRun` starts it under Compose Hot Reload. The window is built as it is designed in Figma, in a light and a dark theme; `design/` describes the design. The next phase is in `plan/`. The repository is `uilens/uilens-kmp` on GitHub. The licence is Apache-2.0. `research.md` holds the report, and `research/` holds the notes behind it, each fact with its source.
 
-The creator chose the stack: option A in `research.md` §5, where KStage renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
+The creator chose the stack: option A in `research.md` §5, where UILens KMP renders stories itself and agents stream their own render. Stories are discovered with KSP2 and a delegate DSL, without a Kotlin compiler plugin. Decisions and the questions still open are in `plan/README.md`. Anything else in `research.md` is a recommendation until the creator confirms it.
 
 ## Build
 
@@ -20,24 +20,24 @@ It compiles, tests and lints every module for every target the host can build: j
 
 The end-to-end tests are part of the build:
 
-- `EndToEndTest` in `kstage-gradle-plugin` builds a project that names the plugin as a user's project would, from `build/test-repo`, and runs `kstageRun` on it. The catalog opens its real window, so the build needs a display; CI runs it under `xvfb-run -a`. The system property `kstage.walk=true` makes the desktop app show every story in turn, print `KStage: <story> drawn in <time>` for each, and exit, with code 1 when a story was not drawn. Only tests set it.
-- Its hot reload test needs the home of a JetBrains Runtime in the Gradle property `kstage.jbr` or in `KSTAGE_JBR` (`mise where java@jetbrains-25`). Without it the test is skipped on a developer's machine and fails where `CI` is set.
+- `EndToEndTest` in `uilens-gradle-plugin` builds a project that names the plugin as a user's project would, from `build/test-repo`, and runs `uilensRun` on it. The catalog opens its real window, so the build needs a display; CI runs it under `xvfb-run -a`. The system property `uilens.walk=true` makes the desktop app show every story in turn, print `UILens KMP: <story> drawn in <time>` for each, and exit, with code 1 when a story was not drawn. Only tests set it.
+- Its hot reload test needs the home of a JetBrains Runtime in the Gradle property `uilens.jbr` or in `UILENS_JBR` (`mise where java@jetbrains-25`). Without it the test is skipped on a developer's machine and fails where `CI` is set.
 - `EndToEndTest` in the sample opens the catalog the window shows on the sample's generated registry and uses it as a user would. It renders off screen.
 
 The build includes the workspace's `shared-settings` package (repositories, ktlint, detekt). `settings.gradle.kts` finds it in a `packages/` directory above the repository, or where `SHARED_SETTINGS_DIR` points.
 
 Known issue: `shared-settings` writes its detekt config into `build/` while Gradle configures the build, so after `./gradlew clean` a build that reuses the configuration cache fails on `detekt` with a missing `detekt.yml`. Run that one build with `--no-configuration-cache`. The fix belongs in `shared-settings`.
 
-Every multiplatform library module is named `kstage-<role>` and applies the `kstage.kmp-library` convention plugin from `build-logic/`, which sets the targets, turns warnings into errors and adds the linters. A module that declares or calls composables applies `kstage.compose-library` instead; its tests are compiled for wasmJs and not run there, because Compose UI on wasmJs needs a browser. A module that runs only on the build's JVM, such as the KSP processor, applies `kstage.jvm-library`. Versions live in `gradle/libs.versions.toml`.
+Every multiplatform library module is named `uilens-<role>` and applies the `uilens.kmp-library` convention plugin from `build-logic/`, which sets the targets, turns warnings into errors and adds the linters. A module that declares or calls composables applies `uilens.compose-library` instead; its tests are compiled for wasmJs and not run there, because Compose UI on wasmJs needs a browser. A module that runs only on the build's JVM, such as the KSP processor, applies `uilens.jvm-library`. Versions live in `gradle/libs.versions.toml`.
 
 `samples/design-system` is a Gradle build of its own that includes this one, so `./gradlew build` does not touch it:
 
 ```sh
-./gradlew -p samples/design-system build kstageIndex   # its tests render every story
-./gradlew -p samples/design-system kstageRun           # the desktop app on its stories
+./gradlew -p samples/design-system build uilensIndex   # its tests render every story
+./gradlew -p samples/design-system uilensRun           # the desktop app on its stories
 ```
 
-`kstageRun` uses hot reload when it finds a JetBrains Runtime (`README.md`, "Hot reload") and runs plain, with a warning, when it does not. The sample has a `gradlew` of its own that runs the repository's wrapper there: Compose Hot Reload starts `./gradlew` in the root of a build to recompile.
+`uilensRun` uses hot reload when it finds a JetBrains Runtime (`README.md`, "Hot reload") and runs plain, with a warning, when it does not. The sample has a `gradlew` of its own that runs the repository's wrapper there: Compose Hot Reload starts `./gradlew` in the root of a build to recompile.
 
 It has no linter of its own; keep it in the style of the modules (`ktlint` with the repository's `.editorconfig` passes on it). Its stories for the other targets are compiled with `compileStoriesKotlinWasmJs`, `compileStoriesKotlinIosSimulatorArm64` and `compileStoriesKotlinIosArm64`, which CI runs.
 
@@ -55,14 +55,14 @@ The version of the build is in `gradle.properties`. The tests of the Gradle plug
 | `toolchain.md` | Programs and packages the project uses |
 | `design/` | The design of the catalog window for agents: where the Figma file is, colours and type in both themes, every part with its sizes, and every screen with a link to its frame |
 | `build-logic/` | Gradle convention plugins |
-| `kstage-core/` | The story model and the index schema; no Compose dependency |
-| `kstage-runtime/` | The story DSL (`Meta`, `story`, `arg`, `action`), the state of a running story, the registry interface, `StoryHost`, the action log, and `RenderTelemetry`, which times each changed arg until the host has drawn the story again |
-| `kstage-annotations/` | `@KStageStories` and `@KStageIgnore` |
-| `kstage-ksp/` | The KSP2 processor that generates the story registry; its tests run KSP on sample sources |
-| `kstage-ksp/fixture/` | A multiplatform project that uses the processor as a user's project does; not published |
-| `kstage-manager/` | The catalog's own UI in common Compose code, on Foundation: the sidebar tree, search, tag filter, the canvas a story is shown on with its toolbar, the controls panel, which has one control for each kind of arg (the colour wheel is `colorpicker-compose`), the actions panel, and the status line with the render times. `ManagerState` holds what the sidebar shows and the canvas settings of each story, and keeps them in a `ManagerStore`. Its UI tests run on a copy of the sample's index and on stories of their own. Its colours, type and sizes are the design's (`design/`): `ManagerColors` and `ManagerType` in `Theme.kt` hold them for the light and the dark theme, and no part names a colour of its own |
-| `kstage-desktop/` | What the plugin runs on the JVM: the index writer and the desktop app, a window with the manager on stories that run in the same process. `Catalog` is what the window shows, public so that a test can open the same thing; `Walk.kt` is the walk through every story that the end-to-end test asks for. On macOS the window draws under a transparent title bar and the manager leaves room for the window's buttons, as designed |
-| `kstage-gradle-plugin/` | The Gradle plugin `pyrlyn.kstage`: the stories source set, the processor, `kstageIndex`, `kstageRun` (the desktop app; it keeps the selection in `build/kstage/manager.json`). `kstageRun` picks `kstageRunHot`, a run under Compose Hot Reload, or `kstageRunPlain` when the build cannot use it. `EndToEndTest` runs the whole chain on a fresh project, plain and under hot reload |
+| `uilens-core/` | The story model and the index schema; no Compose dependency |
+| `uilens-runtime/` | The story DSL (`Meta`, `story`, `arg`, `action`), the state of a running story, the registry interface, `StoryHost`, the action log, and `RenderTelemetry`, which times each changed arg until the host has drawn the story again |
+| `uilens-annotations/` | `@UILensStories` and `@UILensIgnore` |
+| `uilens-ksp/` | The KSP2 processor that generates the story registry; its tests run KSP on sample sources |
+| `uilens-ksp/fixture/` | A multiplatform project that uses the processor as a user's project does; not published |
+| `uilens-manager/` | The catalog's own UI in common Compose code, on Foundation: the sidebar tree, search, tag filter, the canvas a story is shown on with its toolbar, the controls panel, which has one control for each kind of arg (the colour wheel is `colorpicker-compose`), the actions panel, and the status line with the render times. `ManagerState` holds what the sidebar shows and the canvas settings of each story, and keeps them in a `ManagerStore`. Its UI tests run on a copy of the sample's index and on stories of their own. Its colours, type and sizes are the design's (`design/`): `ManagerColors` and `ManagerType` in `Theme.kt` hold them for the light and the dark theme, and no part names a colour of its own |
+| `uilens-desktop/` | What the plugin runs on the JVM: the index writer and the desktop app, a window with the manager on stories that run in the same process. `Catalog` is what the window shows, public so that a test can open the same thing; `Walk.kt` is the walk through every story that the end-to-end test asks for. On macOS the window draws under a transparent title bar and the manager leaves room for the window's buttons, as designed |
+| `uilens-gradle-plugin/` | The Gradle plugin `io.github.uilens.kmp`: the stories source set, the processor, `uilensIndex`, `uilensRun` (the desktop app; it keeps the selection in `build/uilens/manager.json`). `uilensRun` picks `uilensRunHot`, a run under Compose Hot Reload, or `uilensRunPlain` when the build cannot use it. `EndToEndTest` runs the whole chain on a fresh project, plain and under hot reload |
 | `samples/design-system/` | A sample project: a UI kit (theme, button, text field, card, contacts screen) and its stories, which cover every control kind and every state. Later checks render these stories. `EndToEndTest` goes through the catalog on them: search, tags, every kind of control, actions, canvas settings, the status line and a restart. `RenderTimeTest` changes every arg of every story and fails when the median for a kind of control is over 100 ms. The kit has `AcmeWindow`, an application window with a title bar and its buttons, and the story `Screens / Contacts / Window` shows a whole window as a story |
 | `config/detekt/` | The project's detekt overrides |
 
@@ -70,7 +70,7 @@ The version of the build is in `gradle.properties`. The tests of the Gradle plug
 
 These come from the creator's brief. Do not relax one without asking.
 
-- **The name is KStage.** Use it for the Gradle plugin, modules (`kstage-<role>`), packages and the agent protocol.
+- **The name is UILens KMP.** Use it for the Gradle plugin, modules (`uilens-<role>`), packages and the agent protocol.
 - **Everything is Kotlin.** The core is shared across platforms (KMP). A non-Kotlin part needs the creator's approval and a reason.
 - **The agent does the work.** Build or load of the component, render, input and tests run on the agent's machine. Only the window image goes to the main app; input events and property changes go back.
 - **No open port without authorization.** An agent accepts nothing but pairing before it is paired, and every agent connection is authenticated and encrypted.

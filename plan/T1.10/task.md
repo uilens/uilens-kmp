@@ -22,10 +22,10 @@ Check: UI tests switch each canvas setting and assert it; a click on the sample 
 
 ## Execution plan
 
-1. `kstage-manager`: `CanvasSettings` (background, custom colour, grid and its step, position, zoom) and `CanvasState`, which keeps them per story. `ManagerState` owns it and writes it to the `ManagerStore` with the rest of the snapshot.
+1. `uilens-manager`: `CanvasSettings` (background, custom colour, grid and its step, position, zoom) and `CanvasState`, which keeps them per story. `ManagerState` owns it and writes it to the `ManagerStore` with the rest of the snapshot.
 2. `Canvas`: the story on the background the settings ask for, with the grid under it, at the position, and at the zoom. Zoom is a larger density for the story, not a scaled layer.
 3. `CanvasToolbar` between the story header and the canvas: one group for each setting, built from the parts the controls panel already has.
-4. `ActionsPanel` under the canvas: the calls of the story on show from the host's `ActionLog`, with a clear button. `ActionLog.clear(story)` in `kstage-runtime` for it.
-5. Tests: the state and the store in common code; UI tests that switch every setting and read the canvas back as pixels and bounds; a click in a story that adds a row to the panel; a click on the sample button in `kstage-desktop`.
+4. `ActionsPanel` under the canvas: the calls of the story on show from the host's `ActionLog`, with a clear button. `ActionLog.clear(story)` in `uilens-runtime` for it.
+5. Tests: the state and the store in common code; UI tests that switch every setting and read the canvas back as pixels and bounds; a click in a story that adds a row to the panel; a click on the sample button in `uilens-desktop`.
 
 Verify: `./gradlew build`, `./gradlew -p samples/design-system build`, and the manager rendered to images and looked at.

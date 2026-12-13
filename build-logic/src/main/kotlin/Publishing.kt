@@ -4,7 +4,7 @@ import org.gradle.api.publish.maven.MavenPublication
 
 /**
  * Adds the repository under the root build directory that the tests of the Gradle plugin resolve
- * the KStage modules from, the way a user's build resolves them from a real one.
+ * the UILens KMP modules from, the way a user's build resolves them from a real one.
  */
 internal fun Project.publishToTestRepository() {
     pluginManager.apply("maven-publish")

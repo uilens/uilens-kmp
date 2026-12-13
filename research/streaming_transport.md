@@ -1,4 +1,4 @@
-# Remote window streaming, transport and security for KStage
+# Remote window streaming, transport and security for UILens KMP
 
 All facts were checked on 2026-12-02 unless noted. Each fact is tagged by how it was checked:
 - **[fetched]**: page or file read directly (WebFetch, `gh api`, or `curl` of the raw source) on 2026-12-02.
@@ -46,11 +46,11 @@ scrcpy (v5.0.1, released 2026-10-08, Apache-2.0) is the reference design for "ag
   - Source: [scrcpy doc/develop.md](https://github.com/Genymobile/scrcpy/blob/master/doc/develop.md) [fetched]
 
 ### Inferences
-- For an Android KStage agent, the scrcpy layout maps directly onto the design:
+- For an Android UILens KMP agent, the scrcpy layout maps directly onto the design:
   - capture a Surface into MediaCodec;
   - send length-prefixed frames with PTS and key/config flags over one socket;
   - use a separate control socket for input and property changes.
-- The difference from scrcpy: KStage renders its own component, so it can encode its own `Surface`/`VirtualDisplay` (or an offscreen Compose surface) instead of using shell privileges. That removes the need for `app_process` or hidden APIs. The agent would inject input into its own view tree rather than system-wide.
+- The difference from scrcpy: UILens KMP renders its own component, so it can encode its own `Surface`/`VirtualDisplay` (or an offscreen Compose surface) instead of using shell privileges. That removes the need for `app_process` or hidden APIs. The agent would inject input into its own view tree rather than system-wide.
 - scrcpy's open-sourced numbers suggest a LAN/USB glass-to-glass budget of about 35–100 ms for phone-resolution H.264.
 
 ### Gaps
@@ -91,7 +91,7 @@ The emulator also exposes a WebRTC service (`android.emulation.control.v2.Rtc`),
 ### Inferences
 - The emulator path (`streamScreenshot`) sends raw images, not a codec stream. That is fine over local gRPC but poor over WAN. For remote emulators, the Rtc/WebRTC service is the bandwidth-efficient path.
 - Studio's own choice for physical devices (adb-pushed native agent, MediaCodec, 10 Mbps default, up to 60 fps, VP8 among the selectable codecs) independently validates the scrcpy-style design.
-- Studio explicitly accepts an unencrypted channel. KStage should do better (see the security section).
+- Studio explicitly accepts an unencrypted channel. UILens KMP should do better (see the security section).
 
 ### Gaps
 - Studio's default codec-selection order (VP8 vs H.264 vs AV1) was not confirmed. Only VP8 handling was seen. `CodecInfo.java` exists but was not read.
@@ -101,7 +101,7 @@ The emulator also exposes a WebRTC service (`android.emulation.control.v2.Rtc`),
 ## WebRTC: LAN latency, NAT traversal, encryption, data channels, Kotlin/JVM libraries
 
 ### Takeaway
-WebRTC gives KStage, out of the box:
+WebRTC gives UILens KMP, out of the box:
 - NAT traversal (ICE/STUN/TURN);
 - mandatory encryption (DTLS-SRTP for media, DTLS/SCTP for data channels);
 - congestion control;
@@ -189,7 +189,7 @@ H.264 over a WebSocket into WebCodecs is a viable low-complexity path for LAN an
   - The desktop KMP client needs its own decoder (FFmpeg/JavaCV or the platform decoder), because WebCodecs is browser-only.
 - **WebTransport** (datagrams or unreliable streams) removes TCP head-of-line blocking and is now Baseline. Server-side QUIC on JVM/Ktor is the hard part (see the Ktor section).
 - **MOQT** is not standardized yet. It is not worth betting on for a 2026–2027 MVP.
-- **JPEG/PNG frames over WebSocket** are the simplest fallback: no codec negotiation, lossless option, and static UI frames compress well. They fit KStage's mostly-static component previews, possibly sending only on change, like scrcpy's "frames only when the screen changes".
+- **JPEG/PNG frames over WebSocket** are the simplest fallback: no codec negotiation, lossless option, and static UI frames compress well. They fit UILens KMP's mostly-static component previews, possibly sending only on change, like scrcpy's "frames only when the screen changes".
 
 ### Gaps
 - Per-codec WebCodecs support (H.265/AV1 decode per browser) was not verified this session. `VideoDecoder.isConfigSupported()` is the runtime check.
@@ -206,7 +206,7 @@ RFB is a mature, simple framebuffer protocol with a ready browser client (noVNC 
 - RFC 6143 (The Remote Framebuffer Protocol, 2011) defines the encodings Raw, CopyRect, RRE, Hextile, TRLE and ZRLE. Input is carried by KeyEvent (X11 keysyms) and PointerEvent (x, y, button mask). Security types include None and VNC Authentication (DES challenge, considered weak). — [RFC 6143](https://www.rfc-editor.org/rfc/rfc6143) [not fetched]
 
 ### Inferences
-- For KStage, RFB's PointerEvent has only a button mask. There is no multitouch, pressure or pointer IDs, so it cannot carry Android/iOS touch semantics.
+- For UILens KMP, RFB's PointerEvent has only a button mask. There is no multitouch, pressure or pointer IDs, so it cannot carry Android/iOS touch semantics.
 - RFB has no property-change channel and its built-in auth is weak. Use it only as inspiration (incremental dirty-rect updates), not as the protocol.
 
 ### Gaps
@@ -239,7 +239,7 @@ RFB is a mature, simple framebuffer protocol with a ready browser client (noVNC 
   - Linux: VA-API through libva/FFmpeg. — [FFmpeg VAAPI wiki](https://trac.ffmpeg.org/wiki/Hardware/VAAPI)
 
 ### Inferences
-- **Default to H.264 (Constrained Baseline or High without B-frames) for KStage.** It is the only codec that is both hardware-encodable everywhere and decodable everywhere (WebRTC and WebCodecs).
+- **Default to H.264 (Constrained Baseline or High without B-frames) for UILens KMP.** It is the only codec that is both hardware-encodable everywhere and decodable everywhere (WebRTC and WebCodecs).
 - Offer VP8 as the Android fallback and AV1/HEVC as opt-ins after `isConfigSupported` / `MediaCodecList` checks.
 - For UI content (text, sharp edges), lossless or 4:4:4 matter more than compression efficiency. Hence Apple's High Performance mode advertises 4:4:4 chroma (see the latency section).
 
@@ -275,10 +275,10 @@ Primary-source latency numbers are scarce:
   - Sources: [LizardByte/Sunshine](https://github.com/LizardByte/Sunshine) and [moonlight-stream/moonlight-qt](https://github.com/moonlight-stream/moonlight-qt) [fetched, metadata only]
 
 ### Inferences
-- **Realistic KStage targets:**
+- **Realistic UILens KMP targets:**
   - LAN/USB H.264 at 60 fps: roughly 30–70 ms glass-to-glass, extrapolated from scrcpy at a higher frame rate.
   - Internet: add the RTT plus jitter buffer, likely 80–200 ms. This is an extrapolation, not sourced.
-- KStage's workload (a UI preview, often static) is far less demanding than gaming. Input-to-updated-frame matters more than steady-state fps.
+- UILens KMP's workload (a UI preview, often static) is far less demanding than gaming. Input-to-updated-frame matters more than steady-state fps.
 
 ### Gaps
 - No primary latency numbers were found for Moonlight/Sunshine, Steam Remote Play, Apple Screen Sharing, or browser WebRTC on a LAN. Measuring these yourself (a counter-video method like scrcpy PR #646) is recommended.
@@ -328,7 +328,7 @@ Primary-source latency numbers are scarce:
 
 ### Inferences
 - **Recommended pairing flow:**
-  1. The agent advertises `_kstage._tcp` over DNS-SD with a TXT record carrying a key fingerprint.
+  1. The agent advertises `_uilens._tcp` over DNS-SD with a TXT record carrying a key fingerprint.
   2. The client shows or scans a QR code containing host, port, cert fingerprint and a one-time secret (or the user enters a six-digit code verified via SPAKE2, like adb).
   3. Afterwards, use mTLS with pinned certificates (TOFU).
   This reuses well-understood primitives. BoringSSL/Conscrypt on Android exposes TLS exporters. On JVM, SPAKE2 needs a library (for example BouncyCastle; availability **unverified**).

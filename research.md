@@ -1,14 +1,14 @@
-# KStage: render locally, stream only what you must
+# UILens KMP: render locally, stream only what you must
 
 **Reading convention.** A statement followed by an inline citation is a sourced fact. Unless a different date is given, every source was checked on 2026-12-02. Statements labelled **Recommendation** or **Inference** are this report's own judgement. **unverified** marks facts backed only by secondary sources (forums, blogs, search snippets). **no data** means the research found nothing, and no number has been filled in to cover the gap.
 
 ## 1. Executive summary
 
-Build KStage as a **Compose Multiplatform application whose stories run in the same process as the manager by default, with remote agents added later**. The agents should be thin hosts compiled per platform. Each agent renders its own Compose content off-screen and streams encoded frames back. None of them should rely on OS-level screen capture. This design avoids almost every platform obstacle the research found. Compose Multiplatform 1.13.0 (released 2026-12-01, Kotlin 2.4.20) is Stable on Android, iOS and Desktop, and Web on Kotlin/Wasm is still Beta ([CMP releases](https://github.com/JetBrains/compose-multiplatform/releases), [stability table](https://kotlinlang.org/docs/multiplatform/supported-platforms.html)). Off-screen rendering on Desktop, iOS and Web goes through one shared Skiko CPU-raster path with an explicit frame clock (`ImageComposeScene.render(nanoTime)`, `Surface.makeRasterN32Premul`) ([ImageComposeScene.skiko.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/skikoMain/kotlin/androidx/compose/ui/ImageComposeScene.skiko.kt)). That one path gives deterministic screenshot tests, headless CI and permission-free agent frames. Self-rendering also sidesteps the costs of system capture: macOS Screen Recording consent, the Windows capture picker and yellow border, the Wayland portal dialog, and Android MediaProjection's consent on every session ([Microsoft WGC](https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture), [xdg ScreenCast portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html), [Android MediaProjection](https://developer.android.com/media/grow/media-projection)).
+Build UILens KMP as a **Compose Multiplatform application whose stories run in the same process as the manager by default, with remote agents added later**. The agents should be thin hosts compiled per platform. Each agent renders its own Compose content off-screen and streams encoded frames back. None of them should rely on OS-level screen capture. This design avoids almost every platform obstacle the research found. Compose Multiplatform 1.13.0 (released 2026-12-01, Kotlin 2.4.20) is Stable on Android, iOS and Desktop, and Web on Kotlin/Wasm is still Beta ([CMP releases](https://github.com/JetBrains/compose-multiplatform/releases), [stability table](https://kotlinlang.org/docs/multiplatform/supported-platforms.html)). Off-screen rendering on Desktop, iOS and Web goes through one shared Skiko CPU-raster path with an explicit frame clock (`ImageComposeScene.render(nanoTime)`, `Surface.makeRasterN32Premul`) ([ImageComposeScene.skiko.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/skikoMain/kotlin/androidx/compose/ui/ImageComposeScene.skiko.kt)). That one path gives deterministic screenshot tests, headless CI and permission-free agent frames. Self-rendering also sidesteps the costs of system capture: macOS Screen Recording consent, the Windows capture picker and yellow border, the Wayland portal dialog, and Android MediaProjection's consent on every session ([Microsoft WGC](https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture), [xdg ScreenCast portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html), [Android MediaProjection](https://developer.android.com/media/grow/media-projection)).
 
 For the story model, borrow **Storybook's vocabulary** (story, meta, args, argTypes, decorators, globals, tags) and **Widgetbook v4's Modes and Scenarios**. Widgetbook is converging on Storybook's names, which makes this the de facto standard ([Widgetbook v4](https://docs.widgetbook.io/~v4/whats-new-in-v4)). Existing `@Preview` functions should be imported as zero-config stories. They cannot replace a story format, because `@Preview` has no live controls.
 
-**JetBrains Storytale is the closest prior art, but it is not a foundation to build on.** It is an incubator project with an unstable API and no addons, globals, tests or remote execution ([Storytale README](https://github.com/Kotlin/Storytale)). KStage should interoperate with it rather than fork it.
+**JetBrains Storytale is the closest prior art, but it is not a foundation to build on.** It is an incubator project with an unstable API and no addons, globals, tests or remote execution ([Storytale README](https://github.com/Kotlin/Storytale)). UILens KMP should interoperate with it rather than fork it.
 
 Several hard limits bound the design:
 
@@ -22,9 +22,9 @@ Ship in phases. First a desktop catalog with controls, hot reload and screenshot
 
 ## 2. Storybook, Widgetbook, Storytale and the rest: what each proves
 
-The landscape splits along one architectural line. **Web explorers isolate the component in an iframe and drive it over a message channel.** Storybook's manager and preview talk over `postMessage`, with an optional WebSocket ([Storybook channels source](https://github.com/storybookjs/storybook/tree/next/code/core/src/channels)). **Native-toolkit explorers instead run everything in one app**, as Widgetbook, Storytale and Showkase all do. KStage needs both shapes. The in-process shape gives the <100 ms local loop. A serializable channel is needed once the manager drives a phone, which is the model React Native Storybook uses with its optional `websockets` sync ([storybookjs/react-native](https://github.com/storybookjs/react-native)).
+The landscape splits along one architectural line. **Web explorers isolate the component in an iframe and drive it over a message channel.** Storybook's manager and preview talk over `postMessage`, with an optional WebSocket ([Storybook channels source](https://github.com/storybookjs/storybook/tree/next/code/core/src/channels)). **Native-toolkit explorers instead run everything in one app**, as Widgetbook, Storytale and Showkase all do. UILens KMP needs both shapes. The in-process shape gives the <100 ms local loop. A serializable channel is needed once the manager drives a phone, which is the model React Native Storybook uses with its optional `websockets` sync ([storybookjs/react-native](https://github.com/storybookjs/react-native)).
 
-| Tool | Targets / status (checked 2026-12-02) | Architecture | Story model and discovery | Controls / addons | Testing | What KStage borrows |
+| Tool | Targets / status (checked 2026-12-02) | Architecture | Story model and discovery | Controls / addons | Testing | What UILens KMP borrows |
 |---|---|---|---|---|---|---|
 | **Storybook** | JS frameworks, web. 11.0.1 (2026-12-02), MIT, 91,848 stars ([npm](https://registry.npmjs.org/storybook), [GH](https://github.com/storybookjs/storybook)) | Manager UI plus preview iframe, joined by an EventEmitter channel over postMessage (+WebSocket) | CSF 3/4 (`definePreview` → `meta.story`). Indexers emit a static `/index.json` that feeds the sidebar; story code loads lazily ([CSF](https://storybook.js.org/docs/api/csf), [indexers](https://storybook.js.org/docs/api/main-config/main-config-indexers)) | args/argTypes with 13 control kinds, globals plus toolbar, decorators, loaders, viewport, backgrounds, addons as panels, tools and presets ([controls](https://storybook.js.org/docs/essentials/controls), [globals](https://storybook.js.org/docs/essentials/toolbars-and-globals)) | `play` functions, a Vitest addon, a11y, Chromatic visual tests ([testing](https://storybook.js.org/docs/writing-tests)). v11 adds an MCP addon ([release](https://github.com/storybookjs/storybook/releases/tag/v11.0.0)) | The vocabulary, the preview → meta → story cascade, the args-vs-globals split, the static index, URL-serialized args |
 | **Storybook for React Native** | RN on device. 11.0.1 (2026-12-01) ([npm](https://registry.npmjs.org/@storybook/react-native)) | UI runs on the device. Optional WebSocket server syncs story and args across devices | CSF. A Metro wrapper generates `storybook.requires` and swaps the entry point only when `STORYBOOK_ENABLED=true` ([README](https://github.com/storybookjs/react-native)) | Actions, Backgrounds, Controls | no data | Keeping stories out of the release bundle, remote control over WebSocket |
@@ -36,7 +36,7 @@ The landscape splits along one architectural line. **Web explorers isolate the c
 | **Xcode Previews** | SwiftUI on Apple platforms | Preview host process (**unverified**) | `#Preview`, traits, `@Previewable`, `PreviewModifier` ([Apple](https://developer.apple.com/documentation/swiftui/preview(_:traits:_:body:))) | Traits | no data | A shared, cached preview environment (`PreviewModifier`) as a decorator analogue |
 | **Ladle / Histoire / Lookbook** | Web (React; Vue/Svelte; Rails). Ladle 5.1.1, Histoire 1.0.0-beta.2, Lookbook v2.3.17 ([Ladle](https://ladle.dev/docs/), [Histoire](https://histoire.dev/guide/), [Lookbook](https://github.com/lookbook-hq/lookbook)) | Vite-based, code-split per story (Ladle) | Story files | Variants (Histoire) | Visual regression listed (Histoire) | A small runtime footprint as a design goal |
 
-The table is backed by adjacent infrastructure that KStage should **integrate with rather than rebuild**:
+The table is backed by adjacent infrastructure that UILens KMP should **integrate with rather than rebuild**:
 
 | Area | Tool | Status / source |
 |---|---|---|
@@ -50,25 +50,25 @@ The table is backed by adjacent infrastructure that KStage should **integrate wi
 | Browser emulation | Playwright Java: DPR, color scheme, reduced motion, UA, offline | v1.65.2 ([emulation docs](https://playwright.dev/java/docs/emulation)) |
 | Desktop packaging | Conveyor: self-updating packages, signing and notarization | free for open source ([docs](https://conveyor.hydraulic.dev/latest/)) |
 
-**Inference:** no mature Compose Multiplatform explorer exists. The other Kotlin projects found have 11 stars or fewer ([CStories](https://github.com/mplessis/CStories), [Composium](https://github.com/oleginvoke/composium)). KStage's real competitive question is Storytale. Storytale has JetBrains' name behind it, but its scope is a gallery only.
+**Inference:** no mature Compose Multiplatform explorer exists. The other Kotlin projects found have 11 stars or fewer ([CStories](https://github.com/mplessis/CStories), [Composium](https://github.com/oleginvoke/composium)). UILens KMP's real competitive question is Storytale. Storytale has JetBrains' name behind it, but its scope is a gallery only.
 
 ## 3. Proposed architecture: one runtime, three hosts, one protocol
 
 ### 3.1 Components and data flows
 
-The core idea is that **the KStage runtime is a library that runs wherever a story runs**. The same runtime can sit in three hosts. The first is the desktop manager's process (the local, in-process path). The second is a wasmJs page (the web client and web display mode). The third is an agent host app, on Android, iOS or a desktop.
+The core idea is that **the UILens KMP runtime is a library that runs wherever a story runs**. The same runtime can sit in three hosts. The first is the desktop manager's process (the local, in-process path). The second is a wasmJs page (the web client and web display mode). The third is an agent host app, on Android, iOS or a desktop.
 
 The manager never renders a story it does not host itself. For remote stories it sends the agent protocol messages and draws the frames that come back.
 
-The build produces two artifacts. One is a static story index (`kstage-index.json`), modelled on Storybook's `index.json`. The other is a generated registry that maps story ids to composables. That lets the sidebar, search, CI and any automation read the catalog before any story code runs ([Storybook indexers](https://storybook.js.org/docs/api/main-config/main-config-indexers)).
+The build produces two artifacts. One is a static story index (`uilens-index.json`), modelled on Storybook's `index.json`. The other is a generated registry that maps story ids to composables. That lets the sidebar, search, CI and any automation read the catalog before any story code runs ([Storybook indexers](https://storybook.js.org/docs/api/main-config/main-config-indexers)).
 
 ```mermaid
 flowchart LR
   subgraph Build["Build time (Gradle)"]
     SRC["*.stories.kt in commonStories<br/>+ existing @Preview functions"]
-    GP["kstage-gradle-plugin"]
-    KSP["kstage-ksp<br/>(index + registry codegen)"]
-    IDX["kstage-index.json"]
+    GP["uilens-gradle-plugin"]
+    KSP["uilens-ksp<br/>(index + registry codegen)"]
+    IDX["uilens-index.json"]
     REG["Generated StoryRegistry<br/>(per target)"]
     GP --> KSP
     SRC --> KSP
@@ -77,25 +77,25 @@ flowchart LR
   end
 
   subgraph Shared["Shared KMP libraries"]
-    CORE["kstage-core<br/>(story model, args, globals,<br/>modes, scenarios, index schema)"]
-    RT["kstage-runtime<br/>(StoryHost, decorators, env provider,<br/>deterministic clock, addon API)"]
-    PROTO["kstage-protocol<br/>(messages, framing, versioning)"]
-    ADD["kstage-addons-*<br/>(viewport/device frame, theme, locale,<br/>font scale, grid, actions, desktop chrome)"]
+    CORE["uilens-core<br/>(story model, args, globals,<br/>modes, scenarios, index schema)"]
+    RT["uilens-runtime<br/>(StoryHost, decorators, env provider,<br/>deterministic clock, addon API)"]
+    PROTO["uilens-protocol<br/>(messages, framing, versioning)"]
+    ADD["uilens-addons-*<br/>(viewport/device frame, theme, locale,<br/>font scale, grid, actions, desktop chrome)"]
   end
 
-  subgraph Clients["Clients (manager UI = kstage-manager, common Compose)"]
-    DESK["kstage-desktop (JVM)<br/>in-process render + CHR,<br/>adb / simctl / devicectl / Playwright bridges"]
-    WEB["kstage-web (wasmJs)<br/>static catalog + in-browser render<br/>+ stream viewer (WebCodecs)"]
+  subgraph Clients["Clients (manager UI = uilens-manager, common Compose)"]
+    DESK["uilens-desktop (JVM)<br/>in-process render + CHR,<br/>adb / simctl / devicectl / Playwright bridges"]
+    WEB["uilens-web (wasmJs)<br/>static catalog + in-browser render<br/>+ stream viewer (WebCodecs)"]
   end
 
-  subgraph Agents["Agents (thin hosts embedding kstage-runtime)"]
-    AA["kstage-agent-android<br/>(emulator / device)"]
-    AI["kstage-agent-ios<br/>(simulator / device)"]
-    AD["kstage-agent-desktop<br/>(macOS / Windows / Linux)"]
+  subgraph Agents["Agents (thin hosts embedding uilens-runtime)"]
+    AA["uilens-agent-android<br/>(emulator / device)"]
+    AI["uilens-agent-ios<br/>(simulator / device)"]
+    AD["uilens-agent-desktop<br/>(macOS / Windows / Linux)"]
   end
 
-  TEST["kstage-test<br/>(Skiko raster runner + Roborazzi bridge)"]
-  RELAY["kstage-relay (optional)<br/>TURN / WebSocket relay for internet"]
+  TEST["uilens-test<br/>(Skiko raster runner + Roborazzi bridge)"]
+  RELAY["uilens-relay (optional)<br/>TURN / WebSocket relay for internet"]
 
   REG --> RT
   IDX --> DESK
@@ -124,38 +124,38 @@ flowchart LR
   RELAY <-.-> AD
 ```
 
-There are three data flows. **Local (in-process).** A control edit mutates a `MutableState` arg, or a global's `CompositionLocal`. That recomposes the story inside the manager's own window, with no serialization. This is the path the <100 ms target applies to. **Remote.** The control edit becomes a `SetArgs` message carrying a sequence number. The agent applies it to the same runtime state, recomposes, renders off-screen, encodes, and returns a frame tagged with that sequence number. The manager can then measure input-to-frame latency for every edit. **Test.** `kstage-test` loads the same registry and applies each Scenario's pinned Modes. It renders on the target's own raster path and compares against per-platform goldens.
+There are three data flows. **Local (in-process).** A control edit mutates a `MutableState` arg, or a global's `CompositionLocal`. That recomposes the story inside the manager's own window, with no serialization. This is the path the <100 ms target applies to. **Remote.** The control edit becomes a `SetArgs` message carrying a sequence number. The agent applies it to the same runtime state, recomposes, renders off-screen, encodes, and returns a frame tagged with that sequence number. The manager can then measure input-to-frame latency for every edit. **Test.** `uilens-test` loads the same registry and applies each Scenario's pinned Modes. It renders on the target's own raster path and compares against per-platform goldens.
 
 ### 3.2 Module layout
 
 | Module | Targets | Responsibility |
 |---|---|---|
-| `kstage-annotations` | common | `@KStageStories`, `@KStageIgnore` |
-| `kstage-core` | common | Story/Meta/Args/ArgTypes/Globals/Mode/Scenario model, index schema, serialization |
-| `kstage-runtime` | common + actuals | `StoryHost`, decorator chain, environment provider (density, fontScale, layout direction, window info, KStage-owned theme/locale/insets locals), deterministic clock, addon API, action logger |
-| `kstage-addons-viewport`, `-theme`, `-locale`, `-text-scale`, `-backgrounds`, `-grid`, `-actions`, `-a11y`, `-device-frames`, `-desktop-chrome`, `-web-env` | common (web-env: wasmJs + JVM) | Built-in addons. Each one is fields → serializer → `@Composable` wrapper, following Widgetbook's contract |
-| `kstage-ksp` | JVM (processor) | Emits `kstage-index.json` and a per-target `StoryRegistry` |
-| `kstage-gradle-plugin` | Gradle | Creates the `commonStories` source set, wires KSP, adds tasks such as `kstageRun`, `kstageIndex`, `kstageRecord`, `kstageVerify`, `kstageWasmBuild` and `kstageAgentInstall<Target>` |
-| `kstage-test` | common + JVM/iOS/wasm/Android | Scenario runner on `runComposeUiTest` / `ImageComposeScene`, image diff, Roborazzi bridge for Android |
-| `kstage-protocol` | common | Message types, length-prefixed framing, version handshake |
-| `kstage-transport` | common + actuals | WebSocket/TCP, TLS/mTLS, SPAKE2 pairing, mDNS; optional `kstage-transport-webrtc` |
-| `kstage-codec` | expect/actual | Encoders (MediaCodec, VideoToolbox, MF/VA-API via a native library) and decoders (WebCodecs, FFmpeg/platform) |
-| `kstage-agent-core`, `kstage-agent-android`, `kstage-agent-ios`, `kstage-agent-desktop` | per target | Agent shells: session handling, story bundle loading, off-screen render loop, input injection into the agent's own scene |
-| `kstage-manager` | common Compose | Manager UI shared by the desktop and web clients: sidebar, search, controls panel, toolbar, mode switcher, test results |
-| `kstage-desktop` | JVM | Desktop app: in-process host with Compose Hot Reload, device bridges, broker for the web client, Conveyor packaging |
-| `kstage-web` | wasmJs | Web client: static catalog, in-browser story rendering, stream viewer |
-| `kstage-relay` | JVM server | Optional internet relay and WebRTC signalling |
-| `kstage-interop-previews`, `kstage-interop-storytale` | common/JVM | Import `@Preview` functions and Storytale stories as KStage stories |
+| `uilens-annotations` | common | `@UILensStories`, `@UILensIgnore` |
+| `uilens-core` | common | Story/Meta/Args/ArgTypes/Globals/Mode/Scenario model, index schema, serialization |
+| `uilens-runtime` | common + actuals | `StoryHost`, decorator chain, environment provider (density, fontScale, layout direction, window info, UILens KMP-owned theme/locale/insets locals), deterministic clock, addon API, action logger |
+| `uilens-addons-viewport`, `-theme`, `-locale`, `-text-scale`, `-backgrounds`, `-grid`, `-actions`, `-a11y`, `-device-frames`, `-desktop-chrome`, `-web-env` | common (web-env: wasmJs + JVM) | Built-in addons. Each one is fields → serializer → `@Composable` wrapper, following Widgetbook's contract |
+| `uilens-ksp` | JVM (processor) | Emits `uilens-index.json` and a per-target `StoryRegistry` |
+| `uilens-gradle-plugin` | Gradle | Creates the `commonStories` source set, wires KSP, adds tasks such as `uilensRun`, `uilensIndex`, `uilensRecord`, `uilensVerify`, `uilensWasmBuild` and `uilensAgentInstall<Target>` |
+| `uilens-test` | common + JVM/iOS/wasm/Android | Scenario runner on `runComposeUiTest` / `ImageComposeScene`, image diff, Roborazzi bridge for Android |
+| `uilens-protocol` | common | Message types, length-prefixed framing, version handshake |
+| `uilens-transport` | common + actuals | WebSocket/TCP, TLS/mTLS, SPAKE2 pairing, mDNS; optional `uilens-transport-webrtc` |
+| `uilens-codec` | expect/actual | Encoders (MediaCodec, VideoToolbox, MF/VA-API via a native library) and decoders (WebCodecs, FFmpeg/platform) |
+| `uilens-agent-core`, `uilens-agent-android`, `uilens-agent-ios`, `uilens-agent-desktop` | per target | Agent shells: session handling, story bundle loading, off-screen render loop, input injection into the agent's own scene |
+| `uilens-manager` | common Compose | Manager UI shared by the desktop and web clients: sidebar, search, controls panel, toolbar, mode switcher, test results |
+| `uilens-desktop` | JVM | Desktop app: in-process host with Compose Hot Reload, device bridges, broker for the web client, Conveyor packaging |
+| `uilens-web` | wasmJs | Web client: static catalog, in-browser story rendering, stream viewer |
+| `uilens-relay` | JVM server | Optional internet relay and WebRTC signalling |
+| `uilens-interop-previews`, `uilens-interop-storytale` | common/JVM | Import `@Preview` functions and Storytale stories as UILens KMP stories |
 
 ### 3.3 Declaring a story
 
-**Recommendation.** Discovery should come from **KSP2 plus a delegate DSL**, with no compiler plugin. KSP2 has a stable API and version numbers decoupled from Kotlin ([KSP README](https://github.com/google/ksp)). Storytale's experience shows that the delegate DSL needs very little code generation. The compiler-plugin route that Storytale and Metro take must be re-released in lockstep with each Kotlin version ([Metro docs](https://zacsweers.github.io/metro/latest/)). The package name `dev.kstage` below is a placeholder.
+**Recommendation.** Discovery should come from **KSP2 plus a delegate DSL**, with no compiler plugin. KSP2 has a stable API and version numbers decoupled from Kotlin ([KSP README](https://github.com/google/ksp)). Storytale's experience shows that the delegate DSL needs very little code generation. The compiler-plugin route that Storytale and Metro take must be re-released in lockstep with each Kotlin version ([Metro docs](https://zacsweers.github.io/metro/latest/)). The package name `dev.uilens` below is a placeholder.
 
 ```kotlin
 // build.gradle.kts
-plugins { id("dev.kstage") version "0.1.0" }
+plugins { id("dev.uilens") version "0.1.0" }
 
-kstage {
+uilens {
     stories { sourceSet = "commonStories" }      // stories never reach the release binary
     previews { import = true }                   // existing @Preview fns become stories
     screenshots {
@@ -168,7 +168,7 @@ kstage {
 
 ```kotlin
 // src/commonStories/kotlin/acme/ui/buttons/PrimaryButton.stories.kt
-@KStageStories(title = "Design System/Buttons/PrimaryButton", tags = ["ds", "smoke"])
+@UILensStories(title = "Design System/Buttons/PrimaryButton", tags = ["ds", "smoke"])
 object PrimaryButtonStories : Meta(decorators = listOf(AcmeTheme)) {   // outer → inner
 
     val Default by story {
@@ -189,21 +189,21 @@ object PrimaryButtonStories : Meta(decorators = listOf(AcmeTheme)) {   // outer 
 }
 ```
 
-For whole pages, KStage should rely on **decorators** (dependency-injection and fake-data wrappers) rather than reaching into the app's ViewModels. Koin already isolates previews per container with `KoinApplicationPreview` ([Koin Compose](https://insert-koin.io/docs/reference/koin-compose/compose/)). Metro swaps fake bindings with `replaces` and `excludes` ([Metro aggregation](https://zacsweers.github.io/metro/latest/aggregation/)). Google's guidance is that screens should delegate to a stateless overload, because "A ViewModel is just an implementation detail of a state holder" ([state hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)).
+For whole pages, UILens KMP should rely on **decorators** (dependency-injection and fake-data wrappers) rather than reaching into the app's ViewModels. Koin already isolates previews per container with `KoinApplicationPreview` ([Koin Compose](https://insert-koin.io/docs/reference/koin-compose/compose/)). Metro swaps fake bindings with `replaces` and `excludes` ([Metro aggregation](https://zacsweers.github.io/metro/latest/aggregation/)). Google's guidance is that screens should delegate to a stateless overload, because "A ViewModel is just an implementation detail of a state holder" ([state hoisting](https://developer.android.com/develop/ui/compose/state-hoisting)).
 
-**Inference:** no maintained multiplatform fixture library was found. The JVM options are reflection-based or stale ([kotlinfixture](https://github.com/appmattus/kotlinfixture)). KStage should therefore ship its own seeded generators.
+**Inference:** no maintained multiplatform fixture library was found. The JVM options are reflection-based or stale ([kotlinfixture](https://github.com/appmattus/kotlinfixture)). UILens KMP should therefore ship its own seeded generators.
 
 ### 3.4 Agent protocol
 
-**Recommendation.** Use one ordered, reliable **control stream** and one **media stream** per session, as scrcpy does. scrcpy opens separate video, audio and control sockets, and gives each media packet a 12-byte header (config flag, key-frame flag, PTS, size) ([scrcpy develop.md](https://github.com/Genymobile/scrcpy/blob/master/doc/develop.md)). Messages should be kotlinx.serialization CBOR or protobuf on the control stream, plus binary frames on the media stream. Every message carries the `kstage/1` protocol version. scrcpy requires the client and server versions to match exactly ([develop.md](https://github.com/Genymobile/scrcpy/blob/master/doc/develop.md)). KStage should negotiate capabilities instead.
+**Recommendation.** Use one ordered, reliable **control stream** and one **media stream** per session, as scrcpy does. scrcpy opens separate video, audio and control sockets, and gives each media packet a 12-byte header (config flag, key-frame flag, PTS, size) ([scrcpy develop.md](https://github.com/Genymobile/scrcpy/blob/master/doc/develop.md)). Messages should be kotlinx.serialization CBOR or protobuf on the control stream, plus binary frames on the media stream. Every message carries the `uilens/1` protocol version. scrcpy requires the client and server versions to match exactly ([develop.md](https://github.com/Genymobile/scrcpy/blob/master/doc/develop.md)). UILens KMP should negotiate capabilities instead.
 
-| Group | Messages (KStage protocol `kstage/1`) |
+| Group | Messages (UILens KMP protocol `uilens/1`) |
 |---|---|
 | Session | `Hello{protocol, agentVersion, platform, capabilities[]}`, `HelloAck`, `Ping/Pong{rtt}`, `Error{code}`, `Bye` |
 | Pairing | `PairStart{spake2Msg}`, `PairFinish{spake2Msg, certFingerprint}`, `PairResult` (sent once; later sessions use mTLS) |
 | Agent lifecycle | `AgentUpdateOffer{version, sha256}`, `AgentUpdateStatus`, `Uninstall` |
 | Bundle | `BundleOffer{target, buildHash}`, `BundleChunk`, `BundleStatus{loaded / needsReinstall}` (on iOS the bundle *is* the app) |
-| Catalog | `IndexRequest`, `IndexSnapshot{kstageIndexJson}` |
+| Catalog | `IndexRequest`, `IndexSnapshot{uilensIndexJson}` |
 | Render | `OpenStory{storyId, args, globals, mode, viewport, device, density}`, `SetArgs{seq, delta}`, `SetGlobals{seq, delta}`, `SetEnvironment{seq, theme, locale, fontScale, insets, windowFocus}`, `RenderAck{seq, frameId, renderMs}` |
 | Media | `StreamConfig{codec: h264 / png-tiles, w, h, fps}`, `VideoPacket{pts, key, config, payload}`, `StillFrame{frameId, dirtyRects, png}`, `RequestKeyFrame` |
 | Input | `Pointer{id, action, x, y (normalized 0..1), buttons, pressure}`, `Key{code, modifiers, action}`, `Text{utf8}`, `Scroll`, `Clipboard` |
@@ -218,10 +218,10 @@ Input coordinates should be normalized against the streamed frame, and keep poin
 sequenceDiagram
     autonumber
     actor Dev as Developer
-    participant D as kstage-desktop (manager)
-    participant A as kstage-agent (device / sim / desktop)
-    Note over A: Agent advertises _kstage._tcp via mDNS<br/>TXT = cert fingerprint, no command port open yet
-    D->>D: Browse _kstage._tcp (JmDNS / NsdManager / NWBrowser)
+    participant D as uilens-desktop (manager)
+    participant A as uilens-agent (device / sim / desktop)
+    Note over A: Agent advertises _uilens._tcp via mDNS<br/>TXT = cert fingerprint, no command port open yet
+    D->>D: Browse _uilens._tcp (JmDNS / NsdManager / NWBrowser)
     Dev->>A: Tap "Pair" (opens a short-lived pairing window)
     A-->>Dev: Show QR (host, port, fingerprint, secret) or 6-digit code
     Dev->>D: Scan QR / type code
@@ -230,7 +230,7 @@ sequenceDiagram
     A->>D: PairFinish (SPAKE2 msg + long-term cert fingerprint)
     D->>A: PairResult (manager cert fingerprint)
     Note over D,A: Both pin each other's certs; pairing window closes
-    D->>A: mTLS connect (pinned) + Hello{kstage/1, capabilities}
+    D->>A: mTLS connect (pinned) + Hello{uilens/1, capabilities}
     A->>D: HelloAck{agentVersion, platform, codecs}
     D->>A: BundleOffer{buildHash}
     A->>D: BundleStatus{loaded}  (or needsReinstall → adb / simctl / devicectl)
@@ -252,7 +252,7 @@ sequenceDiagram
 
 The pairing design copies adb wireless debugging. adb runs SPAKE2 (BoringSSL) inside TLS and appends 64 bytes of exported keying material to the password, which binds the password exchange to that TLS channel. The payload is then sealed with AES-128-GCM ([pairing_auth.cpp](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/pairing_auth/pairing_auth.cpp), [pairing_connection.cpp](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/pairing_connection/pairing_connection.cpp)). The user experience (a QR code or a six-digit code) also matches Android's ([Run on device](https://developer.android.com/studio/run/device)).
 
-**Recommendation:** no port should accept commands without mTLS. The pairing listener exists only while the user holds the pairing window open, and SPAKE2 authenticates it. KStage should do better than Android Studio here: Studio's docs admit that mirroring traffic crosses a non-encrypted channel ([Studio mirroring](https://developer.android.com/studio/run/device)).
+**Recommendation:** no port should accept commands without mTLS. The pairing listener exists only while the user holds the pairing window open, and SPAKE2 authenticates it. UILens KMP should do better than Android Studio here: Studio's docs admit that mirroring traffic crosses a non-encrypted channel ([Studio mirroring](https://developer.android.com/studio/run/device)).
 
 ## 4. Answers to the ten research questions
 
@@ -260,9 +260,9 @@ The pairing design copies adb wireless debugging. adb runs SPAKE2 (BoringSSL) in
 
 `androidx.compose.ui.tooling.preview.Preview` has been usable in `commonMain` since CMP 1.10. IDE rendering still needs an Android target, and the documented parameters are limited to name, group, size, locale and background ([CMP previews](https://kotlinlang.org/docs/multiplatform/compose-previews.html)). ComposablePreviewScanner already finds previews on Android and JVM, including `@PreviewParameter` and multipreviews, and Roborazzi generates preview tests from them ([scanner](https://github.com/sergio-sastre/ComposablePreviewScanner), [Roborazzi](https://github.com/takahirom/roborazzi)).
 
-`@Preview` has no live controls, decorators, globals, interaction scripts or state variants. Showkase and Storytale both add their own APIs on top for exactly that reason. **Recommendation:** treat `@Preview` as an *import source*. Scan the classpath on JVM and Android; use KSP on iOS and Web, where classpath scanning is impossible. Map `PreviewParameterProvider` to list controls. Keep KStage stories as the primary format.
+`@Preview` has no live controls, decorators, globals, interaction scripts or state variants. Showkase and Storytale both add their own APIs on top for exactly that reason. **Recommendation:** treat `@Preview` as an *import source*. Scan the classpath on JVM and Android; use KSP on iOS and Web, where classpath scanning is impossible. Map `PreviewParameterProvider` to list controls. Keep UILens KMP stories as the primary format.
 
-IDE tooling: the IDE renders previews through Layoutlib, not through the Skiko pipeline that Desktop, iOS and Web ship ([Android previews](https://developer.android.com/develop/ui/compose/tooling/previews)). IDE previews therefore cannot serve as KStage's fidelity reference. An IntelliJ plugin for KStage was not researched (**no data**).
+IDE tooling: the IDE renders previews through Layoutlib, not through the Skiko pipeline that Desktop, iOS and Web ship ([Android previews](https://developer.android.com/develop/ui/compose/tooling/previews)). IDE previews therefore cannot serve as UILens KMP's fidelity reference. An IntelliJ plugin for UILens KMP was not researched (**no data**).
 
 ### Q2. Pixel identity is achievable per platform, never across platforms
 
@@ -298,7 +298,7 @@ Property changes are runtime state, not code. **Args** are `MutableState` values
 - Insets go through internal `LocalPlatformWindowInsets`, tagged "TODO: Remove as part of CMP-9379" ([CompositionLocals.skiko.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/skikoMain/kotlin/androidx/compose/ui/platform/CompositionLocals.skiko.kt)).
 - Locale needs JetBrains' per-platform `LocalAppLocale` workaround.
 
-KStage therefore needs its own locals for theme, locale and insets, behind an adapter.
+UILens KMP therefore needs its own locals for theme, locale and insets, behind an adapter.
 
 **Code changes** go through Compose Hot Reload. CHR 1.3.0 has shipped inside the CMP Gradle plugin since 1.10 and runs on JetBrains Runtime with enhanced class redefinition. The docs list only desktop; the README lists experimental Android support (API 28+, method bodies only, `remember` state resets) ([CHR docs](https://kotlinlang.org/docs/multiplatform/compose-hot-reload.html), [CHR README](https://github.com/JetBrains/compose-hot-reload)). iOS and Web have no hot reload.
 
@@ -322,7 +322,7 @@ Web mode has to run the component through the real browser renderer, because tha
 
 A real Compose Desktop window gives true chrome only for the host OS. Jewel's `DecoratedWindow` throws if JBR is missing. On macOS and Windows it delegates to JBR's native custom title bar, so it cannot be painted inside a canvas or switched to another OS. Only its Linux title bar is drawn in Compose ([DecoratedWindow.kt](https://github.com/JetBrains/intellij-community/blob/master/platform/jewel/decorated-window/src/main/kotlin/org/jetbrains/jewel/window/DecoratedWindow.kt), [TitleBar.Linux.kt](https://github.com/JetBrains/intellij-community/blob/master/platform/jewel/decorated-window/src/main/kotlin/org/jetbrains/jewel/window/TitleBar.Linux.kt)). `Tray` and `MenuBar` exist only as real OS objects ([Tray.desktop.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/desktopMain/kotlin/androidx/compose/ui/window/Tray.desktop.kt)).
 
-**Recommendation:** the default is **imitation**. KStage draws title bars for macOS, Windows 11 and GNOME/KDE, menus and a tray icon, each with active and inactive variants, and wires focus to a fake `LocalWindowInfo.isWindowFocused`. Window size, HiDPI scale and the OS light/dark setting are `LocalWindowInfo`, `LocalDensity` and a KStage theme local.
+**Recommendation:** the default is **imitation**. UILens KMP draws title bars for macOS, Windows 11 and GNOME/KDE, menus and a tray icon, each with active and inactive variants, and wires focus to a fake `LocalWindowInfo.isWindowFocused`. Window size, HiDPI scale and the OS light/dark setting are `LocalWindowInfo`, `LocalDensity` and a UILens KMP theme local.
 
 **"Real window" mode** runs on a desktop agent of the target OS and streams the agent's own window. That needs OS capture consent:
 
@@ -338,7 +338,7 @@ The off-screen `ImageComposeScene` avoids consent but is not a real window. Popu
 
 For whole-device fidelity (system bars, IME), there are two options. The emulator's gRPC `streamScreenshot` sends raw images, with `sendTouch`/`sendKey` for input ([emulator_controller.proto](https://android.googlesource.com/platform/external/qemu/+/refs/heads/emu-master-dev/android/android-grpc/services/emulator-controller/proto/emulator_controller.proto)). For remote use, its WebRTC `Rtc` service is the better path ([container scripts](https://github.com/google/android-emulator-container-scripts)). Use `-no-window` for CI ([emulator CLI](https://developer.android.com/studio/run/emulator-commandline)).
 
-**iOS Simulator** (Xcode 27.2 is current). `simctl` covers install, uninstall, launch, openurl, appearance, content size, status-bar overrides, privacy, screenshot and recordVideo. It has **no live frame stream and no touch or keyboard injection** (local `xcrun simctl help`, Xcode 27.2). idb and AXe get live streaming and input from private CoreSimulator/SimulatorKit frameworks ([idb](https://github.com/facebook/idb)). **Recommendation:** run the agent app inside the simulator. It renders its own Skiko raster (`ImageComposeScene` is shared Skiko code), streams over loopback, and receives input as KStage `Pointer` messages injected into its own scene. Simulators share the host network, and the simulator does not enforce local-network privacy ([TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy.md)). Two limits remain:
+**iOS Simulator** (Xcode 27.2 is current). `simctl` covers install, uninstall, launch, openurl, appearance, content size, status-bar overrides, privacy, screenshot and recordVideo. It has **no live frame stream and no touch or keyboard injection** (local `xcrun simctl help`, Xcode 27.2). idb and AXe get live streaming and input from private CoreSimulator/SimulatorKit frameworks ([idb](https://github.com/facebook/idb)). **Recommendation:** run the agent app inside the simulator. It renders its own Skiko raster (`ImageComposeScene` is shared Skiko code), streams over loopback, and receives input as UILens KMP `Pointer` messages injected into its own scene. Simulators share the host network, and the simulator does not enforce local-network privacy ([TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy.md)). Two limits remain:
 
 - UIKit interop views probably do not appear in a Skia raster capture (**inference**, not verified).
 - Live on-screen layers reportedly cannot be captured with `layer.render(in:)` (**unverified**, [Slack](https://slack-chats.kotlinlang.org/t/18859068/has-anyone-had-a-usecase-and-successfully-were-about-to-take?t=v2)).
@@ -352,7 +352,7 @@ For system-level fidelity, use `simctl io recordVideo` or screenshots as snapsho
 - **Suspended apps lose their sockets.** When iOS suspends an app, its connections are defuncted ([TN2277](https://developer.apple.com/library/prerelease/mac/technotes/tn2277/_index.html)), so the agent must stay in the foreground.
 - **Local-network permission.** Bonjour and outbound LAN connections need the Local Network permission, while accepting inbound TCP does not ([TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy.md)).
 - **Developer Mode** is required on the device (**unverified**).
-- **Device art and fonts.** Apple's Design Resources license forbids embedding device art in software and forbids mock-ups for non-Apple platforms. SF fonts have a separate license ([Apple license PDF](https://developer.apple.com/support/downloads/terms/apple-design-resources/Apple-Design-Resources-License-20230621-English.pdf)). KStage must draw generic frames and use open fonts.
+- **Device art and fonts.** Apple's Design Resources license forbids embedding device art in software and forbids mock-ups for non-Apple platforms. SF fonts have a separate license ([Apple license PDF](https://developer.apple.com/support/downloads/terms/apple-design-resources/Apple-Design-Resources-License-20230621-English.pdf)). UILens KMP must draw generic frames and use open fonts.
 
 ### Q7. Streaming: WebSocket and H.264 on LAN, WebRTC on the internet
 
@@ -364,7 +364,7 @@ For system-level fidelity, use `simctl io recordVideo` or screenshots as snapsho
 
 **H.264 is the codec floor.** Android 16 handhelds must encode H.264, VP8 and AV1 ([CDD](https://source.android.com/docs/compatibility/16/android-16-cdd)). WebRTC mandates VP8 and H.264 ([RFC 7742](https://www.rfc-editor.org/rfc/rfc7742)). scrcpy's documentation says that "H264 should provide lower latency" ([video.md](https://github.com/Genymobile/scrcpy/blob/master/doc/video.md)).
 
-**Latency targets.** For LAN at 60 fps, 30–70 ms glass-to-glass is an **inference** from the scrcpy numbers. For the internet, 80–200 ms is an **unsourced extrapolation**. No primary measurement exists for WebRTC on a LAN (**no data**). KStage should measure with scrcpy's counter-video method.
+**Latency targets.** For LAN at 60 fps, 30–70 ms glass-to-glass is an **inference** from the scrcpy numbers. For the internet, 80–200 ms is an **unsourced extrapolation**. No primary measurement exists for WebRTC on a LAN (**no data**). UILens KMP should measure with scrcpy's counter-video method.
 
 **Complexity.** WebRTC means four native integrations, while WebSocket needs only an encoder and a socket (**inference**).
 
@@ -381,7 +381,7 @@ For system-level fidelity, use `simctl io recordVideo` or screenshots as snapsho
 
 ### Q9. What already exists: integrate, don't rebuild
 
-**Storytale.** Interoperate; do not depend on it or fork it. Its API is "unstable", it is an incubator project, it has no tests or addons, and its compiler plugin follows Kotlin releases. Its last bump was to CMP 1.12.2 and Kotlin 2.3.20, while CMP 1.13 already needs Kotlin 2.4.20 ([commits](https://github.com/Kotlin/Storytale/commits/main), [CMP releases](https://github.com/JetBrains/compose-multiplatform/releases)). Storytale's stories register themselves into a global `storiesStorage` list ([StoryDelegate.kt](https://github.com/Kotlin/Storytale/blob/main/modules/runtime-api/src/commonMain/kotlin/org/jetbrains/compose/storytale/StoryDelegate.kt)), so a `kstage-interop-storytale` adapter can read that list (**inference**).
+**Storytale.** Interoperate; do not depend on it or fork it. Its API is "unstable", it is an incubator project, it has no tests or addons, and its compiler plugin follows Kotlin releases. Its last bump was to CMP 1.12.2 and Kotlin 2.3.20, while CMP 1.13 already needs Kotlin 2.4.20 ([commits](https://github.com/Kotlin/Storytale/commits/main), [CMP releases](https://github.com/JetBrains/compose-multiplatform/releases)). Storytale's stories register themselves into a global `storiesStorage` list ([StoryDelegate.kt](https://github.com/Kotlin/Storytale/blob/main/modules/runtime-api/src/commonMain/kotlin/org/jetbrains/compose/storytale/StoryDelegate.kt)), so a `uilens-interop-storytale` adapter can read that list (**inference**).
 
 **Reuse:**
 
@@ -409,7 +409,7 @@ For system-level fidelity, use `simctl io recordVideo` or screenshots as snapsho
 
 The risk table is in section 6. The three that matter most:
 
-1. **Internal CMP APIs.** Theme, insets and locale overrides have no public API. Contain them behind a KStage adapter.
+1. **Internal CMP APIs.** Theme, insets and locale overrides have no public API. Contain them behind a UILens KMP adapter.
 2. **Apple's code-loading and signing rules.** These make iOS a rebuild-and-reinstall loop. Accept it and automate it.
 3. **Storytale.** If JetBrains stabilises Storytale, it absorbs the plain gallery niche. Differentiate on tests, agents and display modes, and interoperate.
 
@@ -417,7 +417,7 @@ The risk table is in section 6. The three that matter most:
 
 | | **A. Self-rendering KMP stack** (recommended) | **B. Host-capture and mirroring stack** | **C. Build on Storytale + WebRTC everywhere** |
 |---|---|---|---|
-| Core | KStage-owned model, KSP2 index, delegate DSL, `@Preview` import | Same model, but stories run inside full apps on real emulators, simulators and desktops | Extend or fork Storytale's compiler plugin and gallery |
+| Core | UILens KMP-owned model, KSP2 index, delegate DSL, `@Preview` import | Same model, but stories run inside full apps on real emulators, simulators and desktops | Extend or fork Storytale's compiler plugin and gallery |
 | Rendering for modes | In-process on desktop (canvas, simulated mobile, imitation chrome). Agents self-render via Skiko raster or Android's own view | System-level capture: emulator gRPC/WebRTC, scrcpy-style shell agent, idb/SimulatorKit, ScreenCaptureKit, WGC, portal | Storytale gallery per target |
 | Transport | WebSocket/TCP + mTLS on loopback, adb and LAN; WebRTC later for internet | Mix: gRPC, scrcpy sockets, WebRTC | WebRTC for all links |
 | Pros | No OS capture consent or private APIs. Deterministic raster shared by tests and agents. One runtime everywhere. Smallest native footprint | Highest fidelity: real system bars, IME, popups, interop views, real window chrome | JetBrains alignment. Source capture for a code view comes free |
@@ -440,7 +440,7 @@ The concrete stack, all versions as of 2026-12-02:
 
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| 1 | Internal or deprecated CMP APIs change: `LocalSystemTheme`, `LocalPlatformWindowInsets` (CMP-9379), restricted `LocalProvidableLocaleList` | High | Medium | Use KStage-owned locals for theme, locale and insets that apps opt into, plus a thin per-CMP-version adapter module. Pin a tested CMP version per KStage release |
+| 1 | Internal or deprecated CMP APIs change: `LocalSystemTheme`, `LocalPlatformWindowInsets` (CMP-9379), restricted `LocalProvidableLocaleList` | High | Medium | Use UILens KMP-owned locals for theme, locale and insets that apps opt into, plus a thin per-CMP-version adapter module. Pin a tested CMP version per UILens KMP release |
 | 2 | Pixel mismatch: Android vs Skiko, host OS fonts, GPU vs raster (**no data** on the size) | Certain | High for the screenshot promise | Per-platform golden sets, bundled fonts, pinned `FontRasterizationSettings`, `fontFallbackUrl=null`, pinned CI OS, diff thresholds. State the promise honestly as "same platform, same host" |
 | 3 | Simulated modes mislead: linear fontScale vs Android's non-linear scaling, fake insets, no SystemUI | High | Medium | Label simulated modes. Use one-click "verify on real emulator/simulator". Draw device data from Paparazzi/AOSP and device_frame |
 | 4 | Apple rules: no code download (2.5.2), 7-day free profiles, suspension kills sockets, Developer Mode, local-network prompt | Certain | High for iOS physical | Dev-signed agent with `devicectl` reinstall per build; simulator-first workflow; foreground-only sessions; agent accepts inbound TCP (no LNP needed) or uses USB |
@@ -454,7 +454,7 @@ The concrete stack, all versions as of 2026-12-02:
 | 12 | Wasm web Beta status and size (7.4 MB Skiko plus app) | Medium | Medium | `preload*` APIs, static hosting with caching, keep the web client optional for viewing; measure (**no data** on totals) |
 | 13 | Device art and font licensing (Apple Design Resources, SF fonts, OS caption glyphs **no data**) | Medium | High (legal) | Self-drawn generic vector frames and chrome; open fonts (Inter/Noto); legal review before shipping OS-specific chrome |
 | 14 | Scope creep: 4 display modes × 5 targets × 2 clients | High | High (product) | Phased plan below; each phase ships a usable tool |
-| 15 | Version skew between manager, agent and bundle | Medium | Medium | `Hello` capability negotiation, `kstage/1` protocol version, bundle build hash, auto-update offer |
+| 15 | Version skew between manager, agent and bundle | Medium | Medium | `Hello` capability negotiation, `uilens/1` protocol version, bundle build hash, auto-update offer |
 
 ## 7. Phased MVP plan
 
@@ -462,14 +462,14 @@ Complexity uses a 1–5 scale. No calendar dates are given.
 
 | Phase | Scope | Exit criteria | Complexity |
 |---|---|---|---|
-| **0. Core and desktop catalog** | `kstage-core`, `kstage-runtime`, `kstage-ksp`, `kstage-gradle-plugin`, `kstage-desktop` with sidebar, search, groups, tags, state variants (loading/empty/error), and a controls panel (text, boolean, enum, number/range, color, alignment). Canvas mode with background and grid. Actions log. CHR on JBR | A sample design system browses and edits live; render-time telemetry shows <100 ms locally | 4 |
-| **1. Environment and simulated modes** | Globals toolbar: theme, locale/RTL, font scale, density, viewport. KStage locals plus CMP adapter. Device-frame catalog (device_frame port, Paparazzi/AOSP metrics), fake insets and cutouts, system bars, orientation. Desktop chrome imitation for 3 OSes with focus states | One story renders in phone, tablet and desktop-window frames with all toggles | 4 |
-| **2. Tests and CI** | Modes and Scenarios; Skiko raster runner (JVM, iOS simulator, Wasm) via `runComposeUiTest`/`ImageComposeScene`; Roborazzi bridge for Android; determinism kit (fonts, rasterization, clock); `kstageRecord`/`kstageVerify`; `@Preview` import; headless CI | Green record/verify on Linux CI for JVM and Android, and on macOS CI for iOS simulator | 4 |
-| **3. Web client and web mode** | wasmJs static catalog build (hostable anywhere), shared `kstage-manager` UI, basic web mode (iframe size plus shims); full web mode from desktop via Playwright (DPR, UA, media features, offline, storage) | A static site deploys; desktop drives a Chromium page with every listed browser setting | 3 |
-| **4. Protocol and local agents** | `kstage-protocol`, WebSocket framing, PNG tiles then H.264 (MediaCodec, VideoToolbox), input injection into the agent scene. Android agent via adb (install, update, uninstall, `adb reverse`); iOS simulator agent via `simctl`; local desktop agent | Live args and input on a real emulator and simulator from the desktop; latency dashboard | 5 |
+| **0. Core and desktop catalog** | `uilens-core`, `uilens-runtime`, `uilens-ksp`, `uilens-gradle-plugin`, `uilens-desktop` with sidebar, search, groups, tags, state variants (loading/empty/error), and a controls panel (text, boolean, enum, number/range, color, alignment). Canvas mode with background and grid. Actions log. CHR on JBR | A sample design system browses and edits live; render-time telemetry shows <100 ms locally | 4 |
+| **1. Environment and simulated modes** | Globals toolbar: theme, locale/RTL, font scale, density, viewport. UILens KMP locals plus CMP adapter. Device-frame catalog (device_frame port, Paparazzi/AOSP metrics), fake insets and cutouts, system bars, orientation. Desktop chrome imitation for 3 OSes with focus states | One story renders in phone, tablet and desktop-window frames with all toggles | 4 |
+| **2. Tests and CI** | Modes and Scenarios; Skiko raster runner (JVM, iOS simulator, Wasm) via `runComposeUiTest`/`ImageComposeScene`; Roborazzi bridge for Android; determinism kit (fonts, rasterization, clock); `uilensRecord`/`uilensVerify`; `@Preview` import; headless CI | Green record/verify on Linux CI for JVM and Android, and on macOS CI for iOS simulator | 4 |
+| **3. Web client and web mode** | wasmJs static catalog build (hostable anywhere), shared `uilens-manager` UI, basic web mode (iframe size plus shims); full web mode from desktop via Playwright (DPR, UA, media features, offline, storage) | A static site deploys; desktop drives a Chromium page with every listed browser setting | 3 |
+| **4. Protocol and local agents** | `uilens-protocol`, WebSocket framing, PNG tiles then H.264 (MediaCodec, VideoToolbox), input injection into the agent scene. Android agent via adb (install, update, uninstall, `adb reverse`); iOS simulator agent via `simctl`; local desktop agent | Live args and input on a real emulator and simulator from the desktop; latency dashboard | 5 |
 | **5. LAN, physical devices, pairing** | mDNS discovery, SPAKE2 pairing, mTLS pinning, revocation; physical Android (Wi-Fi pairing) and iOS (`devicectl`, paid team); remote desktop agent packaged with Conveyor; real-window desktop mode with OS capture opt-in; remote test runs | Pair a phone by QR, stream, run tests on device; no unauthenticated port in a port scan | 5 |
-| **6. Internet** | `kstage-relay`; WebRTC on desktop (webrtc-java) and browser first, then Android and iOS; web client streaming through broker or relay | A remote agent behind NAT streams to the web client | 5 |
-| **7. Extensibility and ecosystem** | Stable addon API (panels, tools, decorators, presets), docs site, Storytale interop, optional MCP endpoint (a trend set by Storybook 11, CHR and Widgetbook v4) | Third-party addon published without forking KStage | 3 |
+| **6. Internet** | `uilens-relay`; WebRTC on desktop (webrtc-java) and browser first, then Android and iOS; web client streaming through broker or relay | A remote agent behind NAT streams to the web client | 5 |
+| **7. Extensibility and ecosystem** | Stable addon API (panels, tools, decorators, presets), docs site, Storytale interop, optional MCP endpoint (a trend set by Storybook 11, CHR and Widgetbook v4) | Third-party addon published without forking UILens KMP | 3 |
 
 ## 8. Sources
 

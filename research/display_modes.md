@@ -1,11 +1,11 @@
-# KStage display/emulation modes: APIs, libraries, fidelity limits
+# UILens KMP display/emulation modes: APIs, libraries, fidelity limits
 
 All sources checked 2026-12-02 unless noted. "CMP source" = `JetBrains/compose-multiplatform-core`, branch `jb-main`, commit `ccf8f1dc1fda` (2026-12-02), whose `libraryversions.toml` declares `COMPOSE = "1.12.0-beta01"`, `COMPOSE_MATERIAL3_ADAPTIVE = "1.3.0-beta02"`. Repo files were read directly (sparse clone); links point at the `jb-main` path.
 
 ## Q1. Compose environment overrides (density, font scale, layout direction, locale, dark theme, insets, window info, size classes)
 
 ### Takeaway
-Density/fontScale (`LocalDensity`), layout direction (`LocalLayoutDirection`) and window size/focus (`LocalWindowInfo`, which material3-adaptive reads) are public, providable CompositionLocals in commonMain. Faking these is cheap and works on every target. Dark theme, locale and WindowInsets cannot be overridden through public common API. On skiko targets (desktop/iOS/web) theme and insets go through `@InternalComposeUiApi` locals (`LocalSystemTheme`, `LocalPlatformWindowInsets`), both marked for removal. On Android they come from `LocalConfiguration` and the View's `WindowInsetsHolder`, so KStage needs its own app-level locals (`LocalAppTheme`, `LocalAppLocale`, a fake insets provider) as JetBrains' own docs recommend.
+Density/fontScale (`LocalDensity`), layout direction (`LocalLayoutDirection`) and window size/focus (`LocalWindowInfo`, which material3-adaptive reads) are public, providable CompositionLocals in commonMain. Faking these is cheap and works on every target. Dark theme, locale and WindowInsets cannot be overridden through public common API. On skiko targets (desktop/iOS/web) theme and insets go through `@InternalComposeUiApi` locals (`LocalSystemTheme`, `LocalPlatformWindowInsets`), both marked for removal. On Android they come from `LocalConfiguration` and the View's `WindowInsetsHolder`, so UILens KMP needs its own app-level locals (`LocalAppTheme`, `LocalAppLocale`, a fake insets provider) as JetBrains' own docs recommend.
 
 ### Cited Findings
 **Density / fontScale**
@@ -44,8 +44,8 @@ Density/fontScale (`LocalDensity`), layout direction (`LocalLayoutDirection`) an
 - material3-adaptive `currentWindowAdaptiveInfo(...)` computes the window size from `LocalWindowInfo.current.containerSize` with `LocalDensity`. `currentWindowDpSize()` / `currentWindowSize()` are deprecated in favour of `LocalWindowInfo.current.containerDpSize` / `containerSize`. — [CMP source WindowAdaptiveInfo.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/material3/adaptive/adaptive/src/commonMain/kotlin/androidx/compose/material3/adaptive/WindowAdaptiveInfo.kt)
 
 ### Inferences
-- A KStage "environment provider" can override density, fontScale, layout direction, window size class and focus in pure commonMain by providing a fake `WindowInfo`. Window size class follows automatically because material3-adaptive reads `LocalWindowInfo`.
-- Theme, locale and insets need KStage-owned locals that user components must read, or opt-in internal API on skiko only. Neither faithfully fakes Android's `WindowInsetsHolder` or `LocalConfiguration`-derived `stringResource`.
+- A UILens KMP "environment provider" can override density, fontScale, layout direction, window size class and focus in pure commonMain by providing a fake `WindowInfo`. Window size class follows automatically because material3-adaptive reads `LocalWindowInfo`.
+- Theme, locale and insets need UILens KMP-owned locals that user components must read, or opt-in internal API on skiko only. Neither faithfully fakes Android's `WindowInsetsHolder` or `LocalConfiguration`-derived `stringResource`.
 - Recommended design: render on the JVM desktop host and supply a custom `PlatformWindowInsets` via `@OptIn(InternalComposeUiApi::class)`, behind an adapter so CMP-9379 changes are contained.
 - fontScale fidelity vs Android 14+ is limited: commonMain scaling is linear, Android's is non-linear above a threshold.
 
@@ -56,7 +56,7 @@ Density/fontScale (`LocalDensity`), layout direction (`LocalLayoutDirection`) an
 ## Q2. How Android Studio Preview, Paparazzi and Roborazzi model device configs
 
 ### Takeaway
-All three drive the real Android framework through Layoutlib or Robolectric with an Android `Configuration` built from resource qualifiers. Android Studio's `@Preview` uses `device = "id:…"` or `"spec:width=…,height=…,dpi=…"` plus `uiMode`, `locale`, `fontScale` and `showSystemUi`. Paparazzi's `DeviceConfig` and Roborazzi's qualifier strings are good, citable data models for KStage's Android device catalog.
+All three drive the real Android framework through Layoutlib or Robolectric with an Android `Configuration` built from resource qualifiers. Android Studio's `@Preview` uses `device = "id:…"` or `"spec:width=…,height=…,dpi=…"` plus `uiMode`, `locale`, `fontScale` and `showSystemUi`. Paparazzi's `DeviceConfig` and Roborazzi's qualifier strings are good, citable data models for UILens KMP's Android device catalog.
 
 ### Cited Findings
 - `@Preview` constructor (ui-tooling-preview, Cmn since 1.9.0): `name, group, apiLevel, widthDp, heightDp, locale, fontScale (≥0.01), showSystemUi, showBackground, backgroundColor (ARGB Long), uiMode (Configuration.uiMode bitmask), device (Devices.DEFAULT), wallpaper`. — [Preview API reference](https://developer.android.com/reference/kotlin/androidx/compose/ui/tooling/preview/Preview)
@@ -73,7 +73,7 @@ All three drive the real Android framework through Layoutlib or Robolectric with
 
 ### Inferences
 - For the "Android look", the most faithful local path on a JVM host is Layoutlib (Paparazzi) or Robolectric native graphics (Roborazzi). A plain CMP-desktop render only approximates it (no `Configuration`, no Android `Resources`, linear fontScale).
-- KStage can import Paparazzi's preset table and the AOSP `devices.tar.gz` (via Roborazzi's generator) as its Android device metrics source, rather than hand-curating.
+- UILens KMP can import Paparazzi's preset table and the AOSP `devices.tar.gz` (via Roborazzi's generator) as its Android device metrics source, rather than hand-curating.
 
 ### Gaps
 - The full grammar of `spec:` (keys like `isRound`, `chinSize`, `orientation`, `navigation`, `cutout`, `parent`) was not shown on the fetched pages. Studio docs on the device-spec DSL were not retrieved. **no data**.
@@ -82,7 +82,7 @@ All three drive the real Android framework through Layoutlib or Robolectric with
 ## Q3. Device-frame libraries and device-art licensing
 
 ### Takeaway
-Flutter's `device_frame` is the reference design. Each device is a `DeviceInfo` with a screen size in points, a pixel ratio, portrait and landscape safe areas, a vector `screenPath`, and a vector `framePainter` code-generated from Figma, all under MIT. No mature Compose equivalent exists. Apple's Design Resources license forbids embedding Apple device art in software and forbids mock-ups for non-Apple platforms. KStage must ship self-drawn, generic frames.
+Flutter's `device_frame` is the reference design. Each device is a `DeviceInfo` with a screen size in points, a pixel ratio, portrait and landscape safe areas, a vector `screenPath`, and a vector `framePainter` code-generated from Figma, all under MIT. No mature Compose equivalent exists. Apple's Design Resources license forbids embedding Apple device art in software and forbids mock-ups for non-Apple platforms. UILens KMP must ship self-drawn, generic frames.
 
 ### Cited Findings
 - `device_frame` 1.4.0, MIT, verified publisher aloisdeniel.com; platforms Android/iOS/Linux/macOS/web/Windows; "all frames are designed in a Figma file". — [pub.dev device_frame](https://pub.dev/packages/device_frame)
@@ -97,8 +97,8 @@ Flutter's `device_frame` is the reference design. Each device is a `DeviceInfo` 
 - Google's Device Art Generator is a web tool that wraps screenshots in device artwork for "your website or in other promotional materials". It tells developers not to use its output in Google Play feature graphics or screenshots. The page states no redistribution license. — [Device art generator](https://developer.android.com/distribute/marketing-tools/device-art-generator)
 
 ### Inferences
-- KStage should port the `device_frame` data model (MIT allows it, with attribution) to Kotlin: `DeviceSpec(id, platform, type, screenSizeDp, pixelRatio, safeAreasPortrait/Landscape, screenPath, cutoutPath, frameDrawer)`. Frames should be drawn as Compose `Path`s, not shipped bitmaps.
-- Apple bezel/product images from Design Resources cannot be bundled in KStage, a software product that is also cross-platform. Generic or self-designed outlines are the safe path. device_frame's own Figma-designed vector frames are MIT, but whether they resemble Apple trade dress closely enough to matter is a legal question not resolved here.
+- UILens KMP should port the `device_frame` data model (MIT allows it, with attribution) to Kotlin: `DeviceSpec(id, platform, type, screenSizeDp, pixelRatio, safeAreasPortrait/Landscape, screenPath, cutoutPath, frameDrawer)`. Frames should be drawn as Compose `Path`s, not shipped bitmaps.
+- Apple bezel/product images from Design Resources cannot be bundled in UILens KMP, a software product that is also cross-platform. Generic or self-designed outlines are the safe path. device_frame's own Figma-designed vector frames are MIT, but whether they resemble Apple trade dress closely enough to matter is a legal question not resolved here.
 
 ### Gaps
 - License terms for Google Pixel frame PNGs (Android Studio emulator skins, Device Art Generator assets): no explicit terms found.
@@ -107,7 +107,7 @@ Flutter's `device_frame` is the reference design. Each device is a `DeviceInfo` 
 ## Q4. Desktop window chrome (real windows and faithful imitation in a canvas)
 
 ### Takeaway
-Compose Desktop supports real undecorated/transparent windows (`WindowDecoration`, experimental), `Tray`, and `MenuBar`. Jewel's `DecoratedWindow` gives native-looking title bars, but on macOS and Windows it relies on JBR's native custom-title-bar (real OS caption buttons), and it throws without JBR. That cannot be painted inside a canvas or retargeted to another OS. Only Jewel's Linux title bar is pure Compose (icons plus Compose buttons). Simulating "a Windows window on a Mac" in a canvas needs KStage-drawn chrome.
+Compose Desktop supports real undecorated/transparent windows (`WindowDecoration`, experimental), `Tray`, and `MenuBar`. Jewel's `DecoratedWindow` gives native-looking title bars, but on macOS and Windows it relies on JBR's native custom-title-bar (real OS caption buttons), and it throws without JBR. That cannot be painted inside a canvas or retargeted to another OS. Only Jewel's Linux title bar is pure Compose (icons plus Compose buttons). Simulating "a Windows window on a Mac" in a canvas needs UILens KMP-drawn chrome.
 
 ### Cited Findings
 - `Window(…, decoration: WindowDecoration, transparent: Boolean = false, …)` and the older `Window(…, undecorated: Boolean = false, transparent: Boolean = false, …)`. Transparency "may be set only if the window is undecorated, otherwise an exception will be thrown". `WindowDecoration` (`@ExperimentalComposeUiApi`) has `SystemDefault` and `Undecorated(resizerThickness)`. — [CMP source Window.desktop.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/desktopMain/kotlin/androidx/compose/ui/window/Window.desktop.kt), [WindowDecoration.desktop.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/desktopMain/kotlin/androidx/compose/ui/window/WindowDecoration.desktop.kt)
@@ -121,7 +121,7 @@ Compose Desktop supports real undecorated/transparent windows (`WindowDecoration
 - Focus simulation: `LocalWindowInfo.isWindowFocused` is part of the public, providable `WindowInfo` (see Q1). — [CMP source WindowInfo.kt](https://github.com/JetBrains/compose-multiplatform-core/blob/jb-main/compose/ui/ui/src/commonMain/kotlin/androidx/compose/ui/platform/WindowInfo.kt)
 
 ### Inferences
-- For the in-canvas "desktop mode", KStage should draw its own title bar per OS:
+- For the in-canvas "desktop mode", UILens KMP should draw its own title bar per OS:
   - macOS: traffic lights, centered title.
   - Windows 11: caption buttons on the right, Mica-like background.
   - Linux GNOME/KDE: Adwaita/Breeze styles.
@@ -187,7 +187,7 @@ It does not read `prefers-reduced-motion`. A parent page can only set the iframe
   - DPR cannot be faked. CSS `zoom`/`transform` scales pixels but does not change `devicePixelRatio`. That is an inference: no source fetched.
   - Theme, reduced-motion and UA cannot be faked without patching `matchMedia`/`navigator` inside the iframe (same-origin script injection, as JetBrains' locale snippet does for `navigator.languages`).
   - Storage can be isolated per origin.
-- **CDP mode** (headless or headed Chromium, driven from KStage's JVM side): true DPR, color-scheme, reduced-motion, UA, locale, timezone, safe-area insets (pairs with CMP 1.13 `enableBrowserWindowInsets`), offline/throttling, and storage clearing. The window can be screen-captured, or the page embedded via a headed browser window.
+- **CDP mode** (headless or headed Chromium, driven from UILens KMP's JVM side): true DPR, color-scheme, reduced-motion, UA, locale, timezone, safe-area insets (pairs with CMP 1.13 `enableBrowserWindowInsets`), offline/throttling, and storage clearing. The window can be screen-captured, or the page embedded via a headed browser window.
 - Reduced-motion has no effect on Compose web content unless the component itself reads `matchMedia`, because CMP does not map it.
 
 ### Gaps
@@ -205,7 +205,7 @@ On non-Android targets, Compose exposes `FontRasterizationSettings` (experimenta
 - Apple's San Francisco font "is subject to a separate license agreement". — [Apple Design Resources License](https://developer.apple.com/support/downloads/terms/apple-design-resources/Apple-Design-Resources-License-20230621-English.pdf)
 
 ### Inferences
-- For reproducible snapshots, KStage should:
+- For reproducible snapshots, UILens KMP should:
   - Bundle all fonts (e.g. Roboto/Inter/Noto, plus emoji) as Compose resources.
   - Set `FontRasterizationSettings(AntiAlias, None or Slight, subpixelPositioning=true, autoHintingForced=false)` uniformly.
   - Disable web font fallback.
@@ -217,7 +217,7 @@ On non-Android targets, Compose exposes `FontRasterizationSettings` (experimenta
 ## Q7. Mobile look locally (Material vs. Cupertino, system bars, safe-area data)
 
 ### Takeaway
-Cross-platform iOS-styled Compose components exist: `compose-cupertino` (stale since 2024) and Calf (active, v0.14.0). Status bar, home indicator and notch must be drawn by KStage. Safe-area and size data can come from device_frame (iOS), Paparazzi/AOSP `devices.tar.gz` (Android), and the Studio `Devices` ids.
+Cross-platform iOS-styled Compose components exist: `compose-cupertino` (stale since 2024) and Calf (active, v0.14.0). Status bar, home indicator and notch must be drawn by UILens KMP. Safe-area and size data can come from device_frame (iOS), Paparazzi/AOSP `devices.tar.gz` (Android), and the Studio `Devices` ids.
 
 ### Cited Findings
 - `alexzhirkevich/compose-cupertino` (Apache-2.0, 1.7k stars) was last released 0.1.0-alpha04 on 2024-04-07, with the last push 2025-10-05. Modules include `cupertino-adaptive` ("adaptive theme and wrappers for Cupertino and Material3 widgets") and `cupertino-native` (UIKit wrappers on iOS, with Compose equivalents elsewhere). — [GitHub API + README](https://github.com/alexzhirkevich/compose-cupertino)
@@ -228,7 +228,7 @@ Cross-platform iOS-styled Compose components exist: `compose-cupertino` (stale s
 ### Inferences
 - In-canvas mobile mode can render the component inside a fake screen. It needs:
   - A fake `LocalWindowInfo` (size and focus), `LocalDensity` (pixelRatio and fontScale) and `LocalLayoutDirection`.
-  - KStage's own locals for theme and locale.
+  - UILens KMP's own locals for theme and locale.
   - On skiko hosts, an internal `PlatformWindowInsets` fake that delivers `statusBars`, `navigationBars`, `displayCutout` and `cutoutPath` from the device spec, so `safeDrawingPadding()` behaves as on a phone.
   - Status bar, home indicator and Android nav bar drawn on top.
 - Calf and compose-cupertino adaptivity is likely keyed on the compile target (expect/actual), not a runtime flag. An "iOS look on desktop" would need components that accept an explicit platform-style parameter — **unverified** inference; source not inspected.
