@@ -2,6 +2,8 @@ package io.github.uilens.kmp.fixture
 
 import io.github.uilens.kmp.annotations.StoryTest
 import io.github.uilens.kmp.core.ArtifactRole
+import io.github.uilens.kmp.core.DiffMetrics
+import io.github.uilens.kmp.core.PixelBox
 import io.github.uilens.kmp.core.TestArtifact
 import io.github.uilens.kmp.core.TestArtifactsError
 import org.junit.Assume
@@ -43,6 +45,7 @@ class MixedTest {
                     TestArtifact(ArtifactRole.Actual, "/out/actual.png"),
                     TestArtifact(ArtifactRole.Diff, "/out/diff.png"),
                 ),
+                FixtureMetrics,
             )
         }
     }
@@ -102,3 +105,5 @@ class HangsTest {
 
 private const val HANG_STEP = 50L
 private const val PARAMETERS = 3
+
+private val FixtureMetrics = DiffMetrics(12, 800, PixelBox(4, 2, 10, 4))

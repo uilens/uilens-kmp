@@ -76,11 +76,49 @@ public data class TestArtifact(
     val name: String = role.name.lowercase(),
 )
 
+/** A box of pixels in an image: [left] and [top] are in it, [right] and [bottom] are just past it. */
+@Serializable
+public data class PixelBox(
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+) {
+    init {
+        require(left in 0..<right && top in 0..<bottom) { "An empty or turned box: $left,$top to $right,$bottom" }
+    }
+
+    val width: Int get() = right - left
+    val height: Int get() = bottom - top
+}
+
+/**
+ * How far an image is from its golden.
+ *
+ * @param changed the pixels that differ by more than the check allows a channel to move.
+ * @param total the pixels of the image.
+ * @param box the smallest box round every changed pixel; null when none changed.
+ */
+@Serializable
+public data class DiffMetrics(
+    val changed: Long,
+    val total: Long,
+    val box: PixelBox? = null,
+) {
+    init {
+        require(changed in 0..total) { "$changed of $total pixels cannot have changed" }
+    }
+
+    /** The share of the pixels that changed, from 0 to 1. */
+    val ratio: Double get() = if (total == 0L) 0.0 else changed.toDouble() / total
+}
+
 /**
  * How one run of a test ended.
  *
  * @param message why it failed or was skipped.
  * @param trace the stack trace of a failure, as the engine printed it.
+ * @param metrics how far the image of a failed screenshot check is from its golden.
  */
 @Serializable
 public data class TestResult(
@@ -89,6 +127,7 @@ public data class TestResult(
     val message: String? = null,
     val trace: String? = null,
     val artifacts: List<TestArtifact> = emptyList(),
+    val metrics: DiffMetrics? = null,
 ) {
     init {
         require(status.isFinal) { "A result is final, not $status" }
@@ -143,10 +182,11 @@ public sealed interface TestEvent {
 
 /**
  * An assertion error that carries files for the catalog to show, such as the expected, the
- * actual and the diff image of a screenshot check. An adapter finds it in a failure, or in the
- * causes of one.
+ * actual and the diff image of a screenshot check, and how far the images are apart. An adapter
+ * finds it in a failure, or in the causes of one.
  */
 public open class TestArtifactsError(
     message: String,
     public val artifacts: List<TestArtifact>,
+    public val metrics: DiffMetrics? = null,
 ) : AssertionError(message)

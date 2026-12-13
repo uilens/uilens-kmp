@@ -255,17 +255,16 @@ private class Listener(
 
                 TestExecutionResult.Status.FAILED -> TestStatus.Failed
             }
-        val carried =
+        val carrier =
             generateSequence(failure) { it.cause }
                 .filterIsInstance<TestArtifactsError>()
                 .firstOrNull()
-                ?.artifacts
-                .orEmpty()
-        val artifacts = carried + files.remove(identifier.uniqueId).orEmpty()
+        val artifacts = carrier?.artifacts.orEmpty() + files.remove(identifier.uniqueId).orEmpty()
+        val message = failure?.message ?: failure?.javaClass?.name
         events.write(
             TestEvent.Finished(
                 TestId(identifier.uniqueId),
-                TestResult(status, millis, failure?.message ?: failure?.javaClass?.name, failure?.stackTraceText(), artifacts),
+                TestResult(status, millis, message, failure?.stackTraceText(), artifacts, carrier?.metrics),
             ),
         )
     }

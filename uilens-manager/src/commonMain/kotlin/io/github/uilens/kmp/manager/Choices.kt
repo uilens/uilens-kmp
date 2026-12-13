@@ -223,7 +223,7 @@ internal fun AlignmentControl(
 }
 
 @Composable
-private fun Segments(
+internal fun Segments(
     name: String,
     options: List<Pair<String, Any>>,
     value: Any?,

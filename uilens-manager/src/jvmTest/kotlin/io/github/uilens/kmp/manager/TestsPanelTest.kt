@@ -1,5 +1,6 @@
 package io.github.uilens.kmp.manager
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -11,12 +12,15 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onChildAt
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.uilens.kmp.core.ArtifactRole
+import io.github.uilens.kmp.core.DiffMetrics
+import io.github.uilens.kmp.core.PixelBox
 import io.github.uilens.kmp.core.StoryId
 import io.github.uilens.kmp.core.TestArtifact
 import io.github.uilens.kmp.core.TestEvent
@@ -53,6 +57,7 @@ private val SKIPPED = TestId("[class:MixedTest]/[method:skipped]")
 private val OTHER_GROUP = TestId("[class:OtherTest]")
 private val OTHER = TestId("[class:OtherTest]/[method:passes]")
 private val SLOW = TestId("[class:OtherTest]/[method:slow]")
+private val Metrics = DiffMetrics(12, 800, PixelBox(4, 2, 10, 4))
 
 /**
  * The second adapter: a scripted engine, for the panel's own tests. It runs nothing; it reports
@@ -64,6 +69,8 @@ private class FakeTestAdapter : TestAdapter {
     var failing = true
     var startFails = false
     val slowStarted = CompletableDeferred<Unit>()
+    val accepted = mutableListOf<Pair<TestArtifact, TestArtifact>>()
+    var refusal: String? = null
 
     val nodes =
         listOf(
@@ -105,6 +112,14 @@ private class FakeTestAdapter : TestAdapter {
             emit(TestEvent.Done)
         }
 
+    override suspend fun acceptGolden(
+        golden: TestArtifact,
+        actual: TestArtifact,
+    ): String? {
+        accepted += golden to actual
+        return refusal
+    }
+
     private fun outcome(test: TestId): TestResult =
         when (test) {
             FAILS -> {
@@ -119,6 +134,7 @@ private class FakeTestAdapter : TestAdapter {
                                 TestArtifact(ArtifactRole.Actual, "/out/a.actual.png"),
                                 TestArtifact(ArtifactRole.Diff, "/out/a.diff.png"),
                             ),
+                        metrics = Metrics,
                     )
                 } else {
                     TestResult(TestStatus.Passed, 40)
@@ -140,9 +156,19 @@ class TestsPanelTest {
     private fun ComposeUiTest.open(
         adapter: FakeTestAdapter = FakeTestAdapter(),
         dark: Boolean = false,
+        images: Boolean = false,
     ): FakeTestAdapter {
         val host = StoryHostState(Registry)
-        setContent { ManagerShell(ManagerState(Registry.index()), dark = dark, host = host, tests = adapter) { StoryHost(host, it.id) } }
+        val load = if (images) { _: String -> ImageBitmap(IMAGE_WIDTH, IMAGE_HEIGHT) } else null
+        setContent {
+            ManagerShell(
+                ManagerState(Registry.index()),
+                dark = dark,
+                host = host,
+                tests = adapter,
+                loadImage = load,
+            ) { StoryHost(host, it.id) }
+        }
         onNodeWithTag(sideTabTag(SideTab.Tests)).performClick()
         waitForIdle()
         return adapter
@@ -306,4 +332,176 @@ class TestsPanelTest {
             onNodeWithTag(sideTabTag(SideTab.Tests)).performClick()
             assertEquals("Running", status(SLOW))
         }
+
+    /** Runs the group and selects the failed screenshot check. */
+    private fun ComposeUiTest.failAndSelect(
+        adapter: FakeTestAdapter = FakeTestAdapter(),
+        images: Boolean = false,
+    ): FakeTestAdapter {
+        open(adapter, images = images)
+        doubleClickRow(GROUP)
+        row(FAILS).performClick()
+        waitForIdle()
+        return adapter
+    }
+
+    @Test
+    fun aFailedScreenshotSaysHowManyPixelsChangedAndWhere() =
+        runComposeUiTest {
+            failAndSelect()
+            onNodeWithTag(TestsTag.METRICS).assertTextContains("12 of 800 pixels differ (1.50%) · in 6×2 at 4,2")
+        }
+
+    @Test
+    fun countsAndSharesReadAsAPersonWouldWriteThem() {
+        assertEquals("2,962,440", grouped(2_962_440))
+        assertEquals("800", grouped(800))
+        assertEquals("0.40%", percent(11_935.0 / 2_962_440))
+        assertEquals("under 0.01%", percent(1.0 / 2_962_440))
+        assertEquals("0.00%", percent(0.0))
+        assertEquals("100.00%", percent(1.0))
+    }
+
+    @Test
+    fun theGoldenIsWrittenOnlyAfterASecondExplicitClick() =
+        runComposeUiTest {
+            val adapter = failAndSelect()
+            onNodeWithTag(TestsTag.ACCEPT).performClick()
+            waitForIdle()
+            onNodeWithTag(TestsTag.ACCEPT_CANCEL).performClick()
+            waitForIdle()
+            assertEquals(emptyList(), adapter.accepted)
+
+            onNodeWithTag(TestsTag.ACCEPT).performClick()
+            waitForIdle()
+            details("over a.png?").assertIsDisplayed()
+            onNodeWithTag(TestsTag.ACCEPT_CONFIRM).performClick()
+            waitForIdle()
+
+            assertEquals(listOf("/goldens/a.png" to "/out/a.actual.png"), adapter.accepted.map { it.first.path to it.second.path })
+            onNodeWithTag(TestsTag.ACCEPTANCE).assertTextContains("The golden is written", substring = true)
+            onNodeWithTag(TestsTag.ACCEPT).assertDoesNotExist()
+            // The result is the run's: only the next run says whether the screen matches now.
+            assertEquals("Failed", status(FAILS))
+        }
+
+    @Test
+    fun aGoldenTheAdapterRefusesToWriteSaysWhyAndCanBeTriedAgain() =
+        runComposeUiTest {
+            val adapter = FakeTestAdapter().apply { refusal = "/elsewhere/a.png is outside the project" }
+            failAndSelect(adapter)
+            onNodeWithTag(TestsTag.ACCEPT).performClick()
+            waitForIdle()
+            onNodeWithTag(TestsTag.ACCEPT_CONFIRM).performClick()
+            waitForIdle()
+
+            onNodeWithTag(TestsTag.ACCEPTANCE).assertTextContains("outside the project", substring = true)
+            onNodeWithTag(TestsTag.ACCEPT).assertIsDisplayed()
+        }
+
+    @Test
+    fun aTestThatPassedOffersNoGoldenToAccept() =
+        runComposeUiTest {
+            open()
+            doubleClickRow(GROUP)
+            row(PASSES).performClick()
+            waitForIdle()
+            onNodeWithTag(TestsTag.ACCEPT).assertDoesNotExist()
+            onNodeWithTag(TestsTag.METRICS).assertDoesNotExist()
+        }
+
+    @Test
+    fun withoutImagesThereIsNothingToCompare() =
+        runComposeUiTest {
+            failAndSelect()
+            onNodeWithTag(TestsTag.VIEWER_OPEN).assertDoesNotExist()
+        }
+
+    @Test
+    fun theViewerShowsTheImagesSideBySideOverlaidSwipedOrAsTheDiff() =
+        runComposeUiTest {
+            failAndSelect(images = true)
+            onNodeWithTag(TestsTag.VIEWER_OPEN).performClick()
+            waitForIdle()
+
+            onNodeWithTag(TestsTag.VIEWER).assertIsDisplayed()
+            onNodeWithTag(TestsTag.VIEWER_METRICS).assertTextContains("12 of 800 pixels differ", substring = true)
+            onNodeWithTag(TestsTag.picture("Golden")).assertIsDisplayed()
+            onNodeWithTag(TestsTag.picture("Actual")).assertIsDisplayed()
+            onNodeWithTag(ControlTag.slider(MIX_CONTROL)).assertDoesNotExist()
+
+            for (mode in listOf("Overlay", "Swipe")) {
+                onNodeWithTag(ControlTag.option(MODE_CONTROL, mode)).performClick()
+                waitForIdle()
+                onNodeWithTag(ControlTag.slider(MIX_CONTROL)).assertIsDisplayed()
+                onNodeWithTag(TestsTag.picture("Actual")).assertIsDisplayed()
+            }
+
+            onNodeWithTag(ControlTag.option(MODE_CONTROL, "Diff")).performClick()
+            waitForIdle()
+            onNodeWithTag(TestsTag.picture("Diff")).assertIsDisplayed()
+            onNodeWithTag(TestsTag.picture("Golden")).assertDoesNotExist()
+        }
+
+    @Test
+    fun theViewerZoomsAndJumpsToTheChange() =
+        runComposeUiTest {
+            failAndSelect(images = true)
+            onNodeWithTag(TestsTag.VIEWER_OPEN).performClick()
+            waitForIdle()
+            val zoom = onNodeWithTag(TestsTag.VIEWER_ZOOM)
+            zoom.assertTextContains("Fit")
+
+            onNodeWithTag(TestsTag.VIEWER_ZOOM_IN).performClick()
+            waitForIdle()
+            zoom.assertTextContains("125%")
+            onNodeWithTag(TestsTag.VIEWER_ZOOM_OUT).performClick()
+            onNodeWithTag(TestsTag.VIEWER_ZOOM_OUT).performClick()
+            waitForIdle()
+            zoom.assertTextContains("75%")
+            onNodeWithTag(TestsTag.VIEWER_FIT).performClick()
+            waitForIdle()
+            zoom.assertTextContains("Fit")
+
+            // A box of 6×2 is small enough to look at at the closest zoom.
+            onNodeWithTag(TestsTag.VIEWER_JUMP).performClick()
+            waitForIdle()
+            zoom.assertTextContains("400%")
+        }
+
+    @Test
+    fun aClickOnTheDiffOpensItAloneAndEscOrCloseShutsTheViewer() =
+        runComposeUiTest {
+            failAndSelect(images = true)
+            onNodeWithTag(TestsTag.artifact(ArtifactRole.Diff)).onChildAt(0).performClick()
+            waitForIdle()
+            onNodeWithTag(TestsTag.picture("Diff")).assertIsDisplayed()
+            onNodeWithTag(TestsTag.picture("Golden")).assertDoesNotExist()
+
+            onNodeWithTag(TestsTag.VIEWER).performKeyInput { pressKey(Key.Escape) }
+            waitForIdle()
+            onNodeWithTag(TestsTag.VIEWER).assertDoesNotExist()
+
+            onNodeWithTag(TestsTag.VIEWER_OPEN).performClick()
+            waitForIdle()
+            onNodeWithTag(TestsTag.VIEWER_CLOSE).performClick()
+            waitForIdle()
+            onNodeWithTag(TestsTag.VIEWER).assertDoesNotExist()
+        }
+
+    @Test
+    fun theGoldenCanBeAcceptedFromTheViewer() =
+        runComposeUiTest {
+            val adapter = failAndSelect(images = true)
+            onNodeWithTag(TestsTag.VIEWER_OPEN).performClick()
+            waitForIdle()
+            onNode(hasTestTag(TestsTag.ACCEPT) and hasAnyAncestor(hasTestTag(TestsTag.VIEWER))).performClick()
+            waitForIdle()
+            onNode(hasTestTag(TestsTag.ACCEPT_CONFIRM) and hasAnyAncestor(hasTestTag(TestsTag.VIEWER))).performClick()
+            waitForIdle()
+            assertEquals(1, adapter.accepted.size)
+        }
 }
+
+private const val IMAGE_WIDTH = 40
+private const val IMAGE_HEIGHT = 20

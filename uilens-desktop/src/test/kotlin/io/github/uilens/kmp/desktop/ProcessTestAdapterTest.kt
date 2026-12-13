@@ -1,6 +1,8 @@
 package io.github.uilens.kmp.desktop
 
 import io.github.uilens.kmp.core.ArtifactRole
+import io.github.uilens.kmp.core.DiffMetrics
+import io.github.uilens.kmp.core.PixelBox
 import io.github.uilens.kmp.core.StoryId
 import io.github.uilens.kmp.core.TestEvent
 import io.github.uilens.kmp.core.TestId
@@ -101,6 +103,7 @@ class ProcessTestAdapterTest {
             finished.getValue("fails").artifacts.map { it.role },
         )
         assertTrue(finished.getValue("fails").trace!!.contains("TestArtifactsError"))
+        assertEquals(DiffMetrics(12, 800, PixelBox(4, 2, 10, 4)), finished.getValue("fails").metrics)
         assertEquals("Needs goldens for this system", finished.getValue("skipped").message)
         assertEquals(TestEvent.Done, events.last())
         assertEquals(3, events.count { it is TestEvent.Started })
