@@ -3,10 +3,12 @@ package io.github.uilens.kmp.sample
 import io.github.uilens.kmp.annotations.UILensStories
 import io.github.uilens.kmp.core.Control
 import io.github.uilens.kmp.core.StoryState
+import io.github.uilens.kmp.core.Viewport
 import io.github.uilens.kmp.runtime.Meta
 
+/** A whole screen: laid out on a phone of 390 × 844 dp at 3x, whatever the zoom of the catalog. */
 @UILensStories(title = "Design System/Screens/Contacts", tags = ["screen"])
-object ContactsScreenStories : Meta(decorators = listOf(Themed)) {
+object ContactsScreenStories : Meta(decorators = listOf(Themed), viewport = Phone) {
     val Default by story {
         val count by arg(12, Control.Range(min = 1.0, max = MAX_CONTACTS, step = 1.0))
         ContactsScreen(ContactsState.Loaded(fakeContacts(count)), onRetry = action("onRetry"), onOpen = action1("onOpen"))
@@ -33,3 +35,6 @@ object ContactsScreenStories : Meta(decorators = listOf(Themed)) {
 }
 
 internal const val MAX_CONTACTS = 200.0
+
+/** A phone screen, as the contacts screen is designed for. */
+internal val Phone = Viewport(width = 390, height = 844, density = 3f)

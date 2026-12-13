@@ -32,13 +32,20 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.uilens.kmp.core.StoryId
+import io.github.uilens.kmp.core.Viewport
 
-/** The settings of the canvas for [story]: what is behind it, the grid, where it sits, how large it is. */
+/**
+ * The settings of the canvas for [story]: what is behind it, the grid, where it sits, how large it is.
+ *
+ * @param viewport the screen the story is laid out on; with one the zoom can also fit the screen
+ * or show it pixel for pixel.
+ */
 @Composable
 internal fun CanvasToolbar(
     canvas: CanvasState,
     story: StoryId,
     modifier: Modifier = Modifier,
+    viewport: Viewport? = null,
 ) {
     val settings = canvas.of(story)
     val change = { to: CanvasSettings -> canvas.change(story, to) }
@@ -70,7 +77,7 @@ internal fun CanvasToolbar(
                 }
             }
         }
-        Zoom(settings.zoom) { change(settings.copy(zoom = it)) }
+        Zoom(settings, viewport, change)
     }
 }
 
@@ -122,18 +129,48 @@ private fun Backgrounds(
     }
 }
 
-/** One step down, one step up, and the zoom itself, which goes back to 100% when clicked. */
+/**
+ * One step down, one step up, and the zoom itself, which goes back to 100% when clicked. For a
+ * screen also Fit, "1:1 px" and the size of the screen: 100% is one dp of the screen on one dp of
+ * the catalog (logical 1:1), "1:1 px" one pixel of the screen on one pixel of the display.
+ */
 @Composable
 private fun Zoom(
-    zoom: Int,
-    onChange: (Int) -> Unit,
+    settings: CanvasSettings,
+    viewport: Viewport?,
+    onChange: (CanvasSettings) -> Unit,
 ) {
-    val at = ZoomLevels.indexOf(zoom)
-    val step = { by: Int -> onChange(ZoomLevels[(at + by).coerceIn(0, ZoomLevels.lastIndex)]) }
+    val mode = settings.zoomModeFor(viewport)
+    val percent = { zoom: Int -> onChange(settings.copy(zoom = zoom, zoomMode = viewport?.let { ZoomMode.Percent })) }
+    // From Fit or 1:1 px a step starts at the percent that was set last.
+    val at = ZoomLevels.indexOf(settings.zoom)
+    val step = { by: Int -> percent(ZoomLevels[(at + by).coerceIn(0, ZoomLevels.lastIndex)]) }
+    val label = if (mode == ZoomMode.Percent) "${settings.zoom}%" else "100%"
     Row(horizontalArrangement = Arrangement.spacedBy(ItemGap), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton("−", Modifier.semantics { contentDescription = "Zoom out" }.testTag(CanvasTag.ZOOM_OUT)) { step(-1) }
-        OutlinedButton("$zoom%", Modifier.testTag(CanvasTag.ZOOM)) { onChange(DEFAULT_ZOOM) }
+        OutlinedButton(
+            label,
+            Modifier
+                .semantics { contentDescription = if (mode == ZoomMode.Percent) "Zoom ${settings.zoom}%, back to 100%" else "Zoom to 100%" }
+                .testTag(CanvasTag.ZOOM),
+        ) { percent(DEFAULT_ZOOM) }
         OutlinedButton("+", Modifier.semantics { contentDescription = "Zoom in" }.testTag(CanvasTag.ZOOM_IN)) { step(1) }
+        if (viewport != null) {
+            Chip("Fit", mode == ZoomMode.Fit, Modifier.testTag(CanvasTag.FIT)) {
+                onChange(settings.copy(zoomMode = if (it) ZoomMode.Fit else ZoomMode.Percent))
+            }
+            Chip(
+                "1:1 px",
+                mode == ZoomMode.Pixels,
+                Modifier
+                    .semantics {
+                        contentDescription = "One screen pixel per display pixel"
+                    }.testTag(CanvasTag.PIXELS),
+            ) {
+                onChange(settings.copy(zoomMode = if (it) ZoomMode.Pixels else ZoomMode.Percent))
+            }
+            Label(viewport.toString(), Modifier.testTag(CanvasTag.VIEWPORT), ManagerType.caption, ManagerTheme.colors.muted)
+        }
     }
 }
 

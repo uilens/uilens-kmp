@@ -21,7 +21,8 @@ public class RegisteredStory(
     public val id: StoryId = StoryId.of(title, story.name)
 
     /** The story as the index lists it. [args] are known only once the story has composed. */
-    public fun entry(args: List<ArgSpec> = emptyList()): StoryEntry = StoryEntry(title, story.name, tags, story.state, args)
+    public fun entry(args: List<ArgSpec> = emptyList()): StoryEntry =
+        StoryEntry(title, story.name, tags, story.state, args, viewport = story.viewport)
 
     override fun toString(): String = "RegisteredStory($id)"
 }

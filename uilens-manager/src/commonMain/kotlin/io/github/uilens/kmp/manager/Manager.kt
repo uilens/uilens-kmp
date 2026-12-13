@@ -88,9 +88,9 @@ internal fun ManagerShell(
                     StoryHeader(shown)
                     Rule()
                     // The toolbar starts again with each story: text typed in it is about that story.
-                    key(shown.id) { CanvasToolbar(state.canvas, shown.id) }
+                    key(shown.id) { CanvasToolbar(state.canvas, shown.id, viewport = shown.viewport) }
                     Rule()
-                    Canvas(state.canvas.of(shown.id), Modifier.weight(1f).fillMaxWidth()) { story(shown) }
+                    Canvas(state.canvas.of(shown.id), Modifier.weight(1f).fillMaxWidth(), shown.viewport) { story(shown) }
                     host?.let {
                         Rule()
                         ActionsPanel(it.actions, shown.id, Modifier.fillMaxWidth().height(ActionsHeight))
