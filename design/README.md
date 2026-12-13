@@ -11,7 +11,7 @@ The catalog window of UILens KMP is designed in Figma. This folder describes tha
 | --- | --- |
 | [`tokens.md`](tokens.md) | Colours in both themes, type, the sizes used more than once, and the name each has in the code |
 | [`components.md`](components.md) | Every part of the window: what it is made of, its sizes and states, and the file that draws it |
-| [`screens.md`](screens.md) | The sixteen screens, each with a link to its light and its dark frame, and how to get the same screen in the running catalog |
+| [`screens.md`](screens.md) | The twenty screens, each with a link to its light and its dark frame, and how to get the same screen in the running catalog |
 
 ## Frame index for agents
 
@@ -60,6 +60,8 @@ All frames below describe the catalog on the **Catalog window** page. Use the ma
 | Shadow of the options of a select | Two shadows: 0/16 blur 40 black 40 %, 0/1 blur 3 black 24 % | One elevation shadow of 16 | Foundation draws one shadow for an elevation |
 | Colour wheel and its two bars | Drawn in the kit's look | Drawn by `colorpicker-compose`, with the design's sizes, a hairline in `border` round the bars and ring thumbs | The wheel is a library's; only what it lets be set is set |
 | Faces of the sample's stories | Inter | The platform's face | The same as for the manager |
+| A popup of a screen | Not drawn | Opens at its anchor at every zoom, drawn at the screen's own density: the same size as the screen only at 1:1 px | A popup is a layer of the window, outside the scaled screen; scaling it too would need its own window per zoom |
+| The Tests panel's images | Small copies of the screen | The PNG files the test wrote, scaled to 96 high | The design has no images to show |
 
 ## What the design does not say
 

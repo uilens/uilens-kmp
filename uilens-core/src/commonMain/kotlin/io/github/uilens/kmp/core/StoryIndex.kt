@@ -22,6 +22,9 @@ public data class StoriesMeta(
  *
  * [id] is written to the index so that other tools can read it, and it is checked on the way
  * in: an entry whose id does not follow from its [title] and [name] is rejected.
+ *
+ * [viewport] is the screen the story is laid out on; null for a component, which takes the
+ * room the catalog gives it.
  */
 @Serializable
 public data class StoryEntry(
@@ -31,6 +34,7 @@ public data class StoryEntry(
     val state: StoryState = StoryState.Default,
     val args: List<ArgSpec> = emptyList(),
     val id: StoryId = StoryId.of(title, name),
+    val viewport: Viewport? = null,
 ) {
     init {
         require(id == StoryId.of(title, name)) {
@@ -47,7 +51,8 @@ public data class StoryEntry(
         tags: List<String> = emptyList(),
         state: StoryState = StoryState.Default,
         args: List<ArgSpec> = emptyList(),
-    ) : this(meta.title, name, (meta.tags + tags).distinct(), state, args)
+        viewport: Viewport? = null,
+    ) : this(meta.title, name, (meta.tags + tags).distinct(), state, args, viewport = viewport)
 }
 
 /** Describes every story of a project. The catalog builds its sidebar and search from this. */

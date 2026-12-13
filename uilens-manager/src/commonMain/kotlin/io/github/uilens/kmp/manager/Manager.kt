@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,11 +14,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -27,9 +35,11 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.uilens.kmp.core.StoryEntry
+import io.github.uilens.kmp.runtime.ArgsState
 import io.github.uilens.kmp.runtime.StoryHost
 import io.github.uilens.kmp.runtime.StoryHostState
 
@@ -42,6 +52,9 @@ internal const val HEADER_TAG = "story-header"
  *
  * @param windowButtons the room to leave at the top of the sidebar for the buttons of a window
  * that draws them over its content, as a window on a Mac can; none by default.
+ * @param tests the project's tests, for the Tests panel next to the controls; none by default.
+ * @param loadImage reads an image a test left, such as the diff of a screenshot check.
+ * @param dark whether the manager draws in its dark theme; the system's theme by default.
  */
 @Composable
 public fun Manager(
@@ -49,8 +62,19 @@ public fun Manager(
     host: StoryHostState,
     modifier: Modifier = Modifier,
     windowButtons: Dp = 0.dp,
+    tests: TestAdapter? = null,
+    loadImage: ((String) -> ImageBitmap?)? = null,
+    dark: Boolean = isSystemInDarkTheme(),
 ) {
-    ManagerShell(state, modifier, host = host, windowButtons = windowButtons) { StoryHost(host, it.id) }
+    ManagerShell(
+        state,
+        modifier,
+        dark = dark,
+        host = host,
+        windowButtons = windowButtons,
+        tests = tests,
+        loadImage = loadImage,
+    ) { StoryHost(host, it.id) }
 }
 
 /**
@@ -67,6 +91,8 @@ internal fun ManagerShell(
     dark: Boolean = isSystemInDarkTheme(),
     host: StoryHostState? = null,
     windowButtons: Dp = 0.dp,
+    tests: TestAdapter? = null,
+    loadImage: ((String) -> ImageBitmap?)? = null,
     story: @Composable (StoryEntry) -> Unit,
 ) {
     ManagerTheme(dark) {
@@ -88,9 +114,9 @@ internal fun ManagerShell(
                     StoryHeader(shown)
                     Rule()
                     // The toolbar starts again with each story: text typed in it is about that story.
-                    key(shown.id) { CanvasToolbar(state.canvas, shown.id) }
+                    key(shown.id) { CanvasToolbar(state.canvas, shown.id, viewport = shown.viewport) }
                     Rule()
-                    Canvas(state.canvas.of(shown.id), Modifier.weight(1f).fillMaxWidth()) { story(shown) }
+                    Canvas(state.canvas.of(shown.id), Modifier.weight(1f).fillMaxWidth(), shown.viewport) { story(shown) }
                     host?.let {
                         Rule()
                         ActionsPanel(it.actions, shown.id, Modifier.fillMaxWidth().height(ActionsHeight))
@@ -99,11 +125,48 @@ internal fun ManagerShell(
                     }
                 }
             }
-            shown?.let { host?.instance(it.id) }?.let { running ->
+            val running = shown?.let { host?.instance(it.id) }
+            if (shown != null && tests != null) {
+                Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
+                SidePanel(shown, running?.args, tests, loadImage, Modifier.width(PanelWidth).fillMaxHeight())
+            } else if (running != null) {
                 Box(Modifier.width(Hairline).fillMaxHeight().background(colors.border))
                 ControlsPanel(running.args, Modifier.width(PanelWidth).fillMaxHeight())
             }
         }
+    }
+}
+
+/** The controls of [story] and the project's tests, as two tabs in one place. */
+@Composable
+private fun SidePanel(
+    story: StoryEntry,
+    args: ArgsState?,
+    tests: TestAdapter,
+    loadImage: ((String) -> ImageBitmap?)?,
+    modifier: Modifier,
+) {
+    var tab by rememberSaveable { mutableStateOf(SideTab.Controls) }
+    val tabs: @Composable RowScope.() -> Unit = { SideTabs(tab) { tab = it } }
+    // The tests stay composed behind the controls, so that a run goes on and its results stay.
+    Box(modifier) {
+        val shown = { on: SideTab -> if (tab == on) Modifier.fillMaxSize() else Modifier.fillMaxSize().alpha(0f).clearAndSetSemantics {} }
+        TestsPanel(
+            tests,
+            story.id,
+            shown(SideTab.Tests).then(
+                if (tab ==
+                    SideTab.Tests
+                ) {
+                    Modifier
+                } else {
+                    Modifier.focusProperties { canFocus = false }
+                },
+            ),
+            tabs,
+            loadImage,
+        )
+        if (tab == SideTab.Controls) ControlsPanel(args, Modifier.fillMaxSize(), tabs)
     }
 }
 

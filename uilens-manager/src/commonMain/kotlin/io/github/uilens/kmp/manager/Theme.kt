@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -181,8 +182,17 @@ internal fun PanelHeader(
     title: String,
     button: @Composable () -> Unit = {},
 ) {
+    PanelHeader({ Label(title, Modifier.weight(1f), ManagerType.callout) }, button)
+}
+
+/** The top of a panel with a [title] of its own, such as the tabs of the panels that share a place. */
+@Composable
+internal fun PanelHeader(
+    title: @Composable RowScope.() -> Unit,
+    button: @Composable () -> Unit = {},
+) {
     Row(Modifier.fillMaxWidth().height(HeaderHeight).padding(horizontal = Inset), verticalAlignment = Alignment.CenterVertically) {
-        Label(title, Modifier.weight(1f), ManagerType.callout)
+        title()
         button()
     }
     Rule()

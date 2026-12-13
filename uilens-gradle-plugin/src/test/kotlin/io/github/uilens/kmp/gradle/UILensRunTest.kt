@@ -47,6 +47,9 @@ class UILensRunTest : FixtureTest() {
         // The tasks of Compose Hot Reload that follow the classes of the stories.
         assertContains(result.output, ":hotSnapshotJvmStories SKIPPED")
         assertFalse(":uilensRunPlain" in result.output, result.output)
+        // The catalog runs the tests when it is asked to, not before it opens.
+        assertContains(result.output, ":uilensTestSetup SKIPPED")
+        assertFalse(":jvmTest SKIPPED" in result.output, result.output)
     }
 
     @Test

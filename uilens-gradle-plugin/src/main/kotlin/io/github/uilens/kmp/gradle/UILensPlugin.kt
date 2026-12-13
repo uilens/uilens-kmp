@@ -4,11 +4,13 @@ import com.google.devtools.ksp.gradle.KspExtension
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.attributes.Usage
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.testing.Test
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -110,14 +112,18 @@ private class Wiring(
 
         if (target.platformType == KotlinPlatformType.jvm && TASK_INDEX !in project.tasks.names) {
             compilation.defaultSourceSet.dependencies { runtimeOnly(library("uilens-desktop")) }
-            addDesktopTasks(compilation)
+            addDesktopTasks(compilation, target.compilations.getByName(KotlinCompilation.TEST_COMPILATION_NAME))
         }
     }
 
-    private fun addDesktopTasks(compilation: KotlinCompilation<*>) {
+    private fun addDesktopTasks(
+        compilation: KotlinCompilation<*>,
+        tests: KotlinCompilation<*>,
+    ) {
         val classes = project.files(compilation.output.allOutputs, compilation.runtimeDependencyFiles)
         val registry = extension.registry
         val indexFile = extension.indexFile
+        val testSetup = addTestSetup(tests)
         project.tasks.register(TASK_INDEX, JavaExec::class.java) { task ->
             task.group = GROUP
             task.description = "Writes the index of the project's stories."
@@ -133,12 +139,17 @@ private class Wiring(
             project.layout.buildDirectory
                 .file(STATE_FILE)
                 .map { it.asFile.absolutePath }
-        val hotReload = HotReload(project, compilation, MAIN_CLASS, listOf(registry, state))
+        // The location alone: hot reload writes its argument file before uilensTestSetup has run,
+        // and the dependsOn below still runs the setup first.
+        val setupPath = testSetup.flatMap { it.setupFile.locationOnly }.map { it.asFile.absolutePath }
+        val hotReload = HotReload(project, compilation, MAIN_CLASS, listOf(registry, state, setupPath))
+        project.tasks.matching { it.name == HotReload.TASK }.configureEach { it.dependsOn(testSetup) }
         project.tasks.register(TASK_RUN_PLAIN, JavaExec::class.java) { task ->
             task.description = "Opens the project's stories in a window. A change in their code needs a restart."
             task.classpath(classes)
             task.mainClass.set(MAIN_CLASS)
-            task.argumentProviders.add(CommandLineArgumentProvider { listOf(registry.get(), state.get()) })
+            task.dependsOn(testSetup)
+            task.argumentProviders.add(CommandLineArgumentProvider { listOf(registry.get(), state.get(), setupPath.get()) })
             task.doFirst(WarnWithoutHotReload(project.provider { hotReload.missing.takeUnless { hotReload.off } }))
         }
         // Two runs and a task that picks one, not one task that changes its mind: whether hot
@@ -148,6 +159,51 @@ private class Wiring(
             task.group = GROUP
             task.description = "Opens the project's stories in a window, with hot reload when the build can use it."
             task.dependsOn(project.provider { if (hotReload.off || hotReload.missing != null) TASK_RUN_PLAIN else HotReload.TASK })
+        }
+    }
+
+    /**
+     * The task that writes how the catalog runs the JVM tests of [tests]: their own runtime
+     * classpath and the probe of uilens-junit with its engines, resolved apart so that the
+     * project's test dependencies stay as they are.
+     */
+    private fun addTestSetup(tests: KotlinCompilation<*>): org.gradle.api.tasks.TaskProvider<TestSetupTask> {
+        val probe =
+            project.configurations.create(PROBE_CONFIGURATION) { configuration ->
+                configuration.isCanBeConsumed = false
+                configuration.description = "The program that runs the project's tests for the catalog's Tests panel."
+                configuration.attributes { attributes ->
+                    attributes.attribute(Usage.USAGE_ATTRIBUTE, project.objects.named(Usage::class.java, Usage.JAVA_RUNTIME))
+                    attributes.attribute(KotlinPlatformType.attribute, KotlinPlatformType.jvm)
+                }
+            }
+        project.dependencies.add(PROBE_CONFIGURATION, library("uilens-junit"))
+        val testTask = project.tasks.named(tests.target.name + "Test", Test::class.java)
+        val wrapper = listOf("gradlew", "gradlew.bat").map { project.rootDir.resolve(it) }.firstOrNull { it.isFile }
+        return project.tasks.register(TASK_TEST_SETUP, TestSetupTask::class.java) { task ->
+            task.description = "Writes how the catalog runs the project's JVM tests."
+            // Read through project.provider: a value mapped from the test task would carry the task
+            // as a dependency, and uilensRun would run every test before it opens.
+            task.java.set(
+                project.provider {
+                    testTask
+                        .get()
+                        .javaLauncher
+                        .get()
+                        .executablePath.asFile.absolutePath
+                },
+            )
+            task.classpath.from(tests.output.allOutputs, tests.runtimeDependencyFiles, probe)
+            task.roots.from(tests.output.classesDirs)
+            // Compiled again before each run, so that a run sees the tests as they are. Without
+            // a wrapper the catalog runs what was compiled last.
+            task.build.set(
+                wrapper?.let { listOf(it.absolutePath, "-q", "-p", project.projectDir.absolutePath, tests.compileAllTaskName) }.orEmpty(),
+            )
+            task.workingDirectory.set(project.provider { testTask.get().workingDir.absolutePath })
+            task.jvmArguments.set(project.provider { testTask.get().allJvmArgs })
+            task.setupFile.set(project.layout.buildDirectory.file(TEST_SETUP_FILE))
+            task.dependsOn(tests.compileAllTaskName)
         }
     }
 
@@ -165,6 +221,9 @@ private class Wiring(
         const val TASK_RUN_PLAIN = "uilensRunPlain"
         const val MAIN_CLASS = "io.github.uilens.kmp.desktop.MainKt"
         const val STATE_FILE = "uilens/manager.json"
+        const val TASK_TEST_SETUP = "uilensTestSetup"
+        const val TEST_SETUP_FILE = "uilens/tests.json"
+        const val PROBE_CONFIGURATION = "uilensTestProbe"
 
         val VERSION: String =
             Properties()

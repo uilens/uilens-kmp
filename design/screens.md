@@ -24,6 +24,10 @@ Every screen shows the catalog of `samples/design-system`. "To get it" is what t
 | 13 | Contacts / Offline · read-only arg | [`14:2952`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-2952) | [`14:3211`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-3211) | `design-system/screens/contacts--offline` |
 | 14 | Search without a match | [`14:3328`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-3328) | [`14:3529`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-3529) | `design-system/button--default` |
 | 15 | Empty project | [`14:3610`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-3610) | [`14:3742`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=14-3742) | none |
+| 16 | Contacts / Error · screen at Fit | [`57:2801`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=57-2801) | [`59:3638`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3638) | `design-system/screens/contacts--error` |
+| 17 | Contacts / Error · screen at 100%, scrolled | [`57:2999`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=57-2999) | [`59:3749`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3749) | `design-system/screens/contacts--error` |
+| 18 | Tests · running | [`58:3239`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=58-3239) | [`59:3860`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3860) | `design-system/screens/contacts--error` |
+| 19 | Tests · failed screenshot, diff | [`59:3131`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3131) | [`59:3991`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3991) | `design-system/screens/contacts--error` |
 | | Control sheets: every control in every state | [`6:259`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-259) | [`6:463`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-463) | |
 
 ## 0. Button / Default
@@ -153,6 +157,38 @@ Light [`14:3610`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP
 Shows: A project without stories: "No stories yet." in the sidebar, "This project has no stories yet." in the middle, no tags, no story column, no controls panel.
 
 To get it: Run the catalog in a project that has the plugin and no stories.
+
+## 16. Contacts / Error · screen at Fit
+
+Light [`57:2801`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=57-2801) · dark [`59:3638`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3638)
+
+Shows: A screen story (a viewport of 390 × 844 at 3x) at Fit: laid out at its viewport and drawn at one scale, the whole screen in the canvas. The zoom group has the chips Fit (on) and 1:1 px and the viewport `390×844 @3x`.
+
+To get it: Pick Screens / Contacts / Error. A screen opens at Fit.
+
+## 17. Contacts / Error · screen at 100%, scrolled
+
+Light [`57:2999`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=57-2999) · dark [`59:3749`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3749)
+
+Shows: The same screen at 100 %: one dp of the screen on one dp of the catalog, larger than the canvas, scrolled so that the button is in view. The layout and the line breaks are those of Fit.
+
+To get it: Pick Screens / Contacts / Error, click the zoom button (it reads 100%) and scroll the canvas.
+
+## 18. Tests · running
+
+Light [`58:3239`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=58-3239) · dark [`59:3860`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3860)
+
+Shows: The Tests panel in place of the controls: the tabs Controls and Tests, Cancel during a run, Run story and Run all, the chip This story, the tree of test classes and tests with their marks (▶ running, ◷ queued, ✓ passed, ⊘ skipped), and the details of the selected test.
+
+To get it: Pick Screens / Contacts / Error, open the Tests tab and click Run all.
+
+## 19. Tests · failed screenshot, diff
+
+Light [`59:3131`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3131) · dark [`59:3991`](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=59-3991)
+
+Shows: A failed screenshot check after a run: ✕ in the tree and on the group, Rerun for exactly this test, the time, the message, the golden, the actual image and the diff, and the trace.
+
+To get it: Write a message to `samples/design-system/build/uilens/demo-message.txt`, open the Tests tab and run the group TestsPanelDemo. Delete the file and click Rerun to see the test pass.
 
 ## Control sheets
 

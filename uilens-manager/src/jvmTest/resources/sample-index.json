@@ -44,7 +44,8 @@
                     }
                 }
             ],
-            "id": "design-system/button--default"
+            "id": "design-system/button--default",
+            "viewport": null
         },
         {
             "title": [
@@ -67,7 +68,8 @@
                     }
                 }
             ],
-            "id": "design-system/button--loading"
+            "id": "design-system/button--loading",
+            "viewport": null
         },
         {
             "title": [
@@ -95,7 +97,8 @@
                     }
                 }
             ],
-            "id": "design-system/button--disabled"
+            "id": "design-system/button--disabled",
+            "viewport": null
         },
         {
             "title": [
@@ -140,7 +143,8 @@
                     }
                 }
             ],
-            "id": "design-system/card--default"
+            "id": "design-system/card--default",
+            "viewport": null
         },
         {
             "title": [
@@ -196,7 +200,8 @@
                     }
                 }
             ],
-            "id": "design-system/card--layout"
+            "id": "design-system/card--layout",
+            "viewport": null
         },
         {
             "title": [
@@ -223,7 +228,12 @@
                     }
                 }
             ],
-            "id": "design-system/screens/contacts--default"
+            "id": "design-system/screens/contacts--default",
+            "viewport": {
+                "width": 390,
+                "height": 844,
+                "density": 3.0
+            }
         },
         {
             "title": [
@@ -237,7 +247,12 @@
             ],
             "state": "loading",
             "args": [],
-            "id": "design-system/screens/contacts--loading"
+            "id": "design-system/screens/contacts--loading",
+            "viewport": {
+                "width": 390,
+                "height": 844,
+                "density": 3.0
+            }
         },
         {
             "title": [
@@ -251,7 +266,12 @@
             ],
             "state": "empty",
             "args": [],
-            "id": "design-system/screens/contacts--empty"
+            "id": "design-system/screens/contacts--empty",
+            "viewport": {
+                "width": 390,
+                "height": 844,
+                "density": 3.0
+            }
         },
         {
             "title": [
@@ -275,7 +295,12 @@
                     }
                 }
             ],
-            "id": "design-system/screens/contacts--error"
+            "id": "design-system/screens/contacts--error",
+            "viewport": {
+                "width": 390,
+                "height": 844,
+                "density": 3.0
+            }
         },
         {
             "title": [
@@ -299,7 +324,12 @@
                     }
                 }
             ],
-            "id": "design-system/screens/contacts--offline"
+            "id": "design-system/screens/contacts--offline",
+            "viewport": {
+                "width": 390,
+                "height": 844,
+                "density": 3.0
+            }
         },
         {
             "title": [
@@ -326,7 +356,8 @@
                     }
                 }
             ],
-            "id": "design-system/screens/contacts--window"
+            "id": "design-system/screens/contacts--window",
+            "viewport": null
         },
         {
             "title": [
@@ -377,7 +408,8 @@
                     }
                 }
             ],
-            "id": "design-system/text-field--default"
+            "id": "design-system/text-field--default",
+            "viewport": null
         },
         {
             "title": [
@@ -410,7 +442,8 @@
                     }
                 }
             ],
-            "id": "design-system/text-field--error"
+            "id": "design-system/text-field--error",
+            "viewport": null
         },
         {
             "title": [
@@ -434,7 +467,8 @@
                     }
                 }
             ],
-            "id": "design-system/text-field--empty"
+            "id": "design-system/text-field--empty",
+            "viewport": null
         }
     ],
     "schemaVersion": 1

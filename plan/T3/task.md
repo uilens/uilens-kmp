@@ -13,7 +13,7 @@ Stories are only a testbed if they can be tested. This task turns stories into s
 Scope (`research.md` §7, phase 2, and Q1, Q2):
 
 - Modes (fixed sets of global settings) and scenarios (a story plus steps and assertions).
-- `uilens-test`: a runner on the off-screen Skia raster path for JVM, the iOS simulator and Wasm, with image comparison against goldens.
+- Screenshot checks on the off-screen Skia raster path for JVM, the iOS simulator and Wasm, with image comparison against goldens, written as assertions inside the project's own tests and run by their own engines through thin adapters, not by a runner of UILens KMP's own (the decision in `plan/README.md`). The Tests panel and the adapter for the desktop JVM are T3.1.
 - A bridge to Roborazzi for Android, which renders differently from the Skia targets.
 - A determinism kit: bundled fonts, pinned font rasterization, no network font fallback, an explicit clock, pinned density.
 - Gradle tasks to record and verify goldens. Goldens are kept per platform and per host OS.

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -106,13 +107,22 @@ internal class ControlsState(
 /** The panel that edits the args of the story on show, one control for each arg. */
 @Composable
 internal fun ControlsPanel(
-    args: ArgsState,
+    args: ArgsState?,
     modifier: Modifier = Modifier,
+    title: @Composable RowScope.() -> Unit = { Label("Controls", Modifier.weight(1f), ManagerType.callout) },
 ) {
-    val controls = remember(args) { ControlsState(args) }
     val colors = ManagerTheme.colors
+    if (args == null) {
+        // The story did not start, so it has no args to edit; its tests can still be run.
+        Column(modifier.background(colors.chrome).testTag(CONTROLS_TAG)) {
+            PanelHeader(title)
+            Label("This story is not running.", Modifier.padding(Inset), color = colors.muted)
+        }
+        return
+    }
+    val controls = remember(args) { ControlsState(args) }
     Column(modifier.background(colors.chrome).testTag(CONTROLS_TAG)) {
-        PanelHeader("Controls") {
+        PanelHeader(title) {
             if (controls.changed) OutlinedButton("Reset all", Modifier.testTag(RESET_ALL_TAG), controls::resetAll)
         }
         if (args.all.isEmpty()) Label("This story has no args.", Modifier.padding(Inset), color = colors.muted)

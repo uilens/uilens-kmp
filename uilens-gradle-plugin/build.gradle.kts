@@ -41,6 +41,7 @@ dependencies {
     fixtureLibraries(project(":uilens-runtime"))
     fixtureLibraries(project(":uilens-ksp"))
     fixtureLibraries(project(":uilens-desktop"))
+    fixtureLibraries(project(":uilens-junit"))
 }
 
 gradlePlugin {
@@ -69,7 +70,11 @@ tasks.test {
     val modules = listOf(":uilens-annotations", ":uilens-core", ":uilens-manager", ":uilens-runtime")
     dependsOn(modules.map { "$it:publishJvmPublicationToTestRepository" })
     dependsOn(modules.map { "$it:publishKotlinMultiplatformPublicationToTestRepository" })
-    dependsOn(":uilens-ksp:publishMavenPublicationToTestRepository", ":uilens-desktop:publishMavenPublicationToTestRepository")
+    dependsOn(
+        ":uilens-ksp:publishMavenPublicationToTestRepository",
+        ":uilens-desktop:publishMavenPublicationToTestRepository",
+        ":uilens-junit:publishMavenPublicationToTestRepository",
+    )
     inputs.files(fixtureLibraries).withPropertyName("fixtureLibraries").withNormalizer(ClasspathNormalizer::class)
     systemProperty("uilens.testRepository", rootDir.resolve("build/test-repo").path)
     systemProperty("uilens.composeVersion", libs.versions.compose.get())
