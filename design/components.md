@@ -2,7 +2,7 @@
 
 Every part of the catalog window, from the outside in. Sizes are in dp. Colour and type names are the code names from [`tokens.md`](tokens.md). The files are in `uilens-manager/src/commonMain/kotlin/io/github/uilens/kmp/manager/` unless a path says otherwise.
 
-In Figma the controls are drawn one by one, in every state, on two sheets: [light](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/KStage?node-id=6-259) (`6:259`) and [dark](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/KStage?node-id=6-463) (`6:463`).
+In Figma the controls are drawn one by one, in every state, on two sheets: [light](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-259) (`6:259`) and [dark](https://www.figma.com/design/6kv8BFiELyQpeqB5UZDx2S/UILens-KMP?node-id=6-463) (`6:463`).
 
 ## Window
 

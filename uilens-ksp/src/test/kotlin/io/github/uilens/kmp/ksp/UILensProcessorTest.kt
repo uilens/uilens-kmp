@@ -22,7 +22,7 @@ class UILensProcessorTest {
                     "Buttons.kt" to
                         source(
                             """
-                            @UILensStories(title = "Design System/Buttons/Primary", tags = ["ds", "smoke"])
+                            @UILensStories(title = "Buttons/Primary", tags = ["ds", "smoke"])
                             object PrimaryButtonStories : Meta() {
                                 val Default by story {}
                                 val Loading by story {}
@@ -63,11 +63,7 @@ class UILensProcessorTest {
              */
             public object UILensRegistry : StoryRegistry by StoryRegistry(
               listOf(
-                PrimaryButtonStories.registered(
-                    TitlePath.parse("Design System/Buttons/Primary"),
-                    listOf("ds", "smoke"),
-                    ignored = setOf("Draft"),
-                ),
+                PrimaryButtonStories.registered(TitlePath.parse("Buttons/Primary"), listOf("ds", "smoke"), ignored = setOf("Draft")),
                 Screens.Home.registered(TitlePath.parse("Screens/Home")),
               ).flatten(),
             )
