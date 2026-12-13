@@ -2,6 +2,7 @@ package io.github.uilens.kmp.manager
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,12 +24,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -50,10 +56,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.drop
 
 internal const val SEARCH_TAG = "search"
@@ -76,7 +84,7 @@ internal fun Sidebar(
     val treeFocus = remember { FocusRequester() }
     Column(modifier.background(ManagerTheme.colors.chrome).padding(Inset), Arrangement.spacedBy(SidebarGap)) {
         if (windowButtons > 0.dp) Spacer(Modifier.height(windowButtons))
-        Label("UILens KMP", style = ManagerType.heading)
+        Label(ManagerTheme.parts.heading, style = ManagerType.heading)
         SearchField(state, searchFocus)
         if (state.allTags.isNotEmpty()) TagFilter(state)
         Tree(state, treeFocus, Modifier.weight(1f).fillMaxWidth())
@@ -91,28 +99,46 @@ private fun SearchField(
     focus: FocusRequester,
 ) {
     val colors = ManagerTheme.colors
+    val look = ManagerTheme.parts.search
+    var focused by remember { mutableStateOf(false) }
+    val textStyle = ManagerType.small.copy(fontSize = look.textSize)
     BasicTextField(
         state = state.search,
         modifier =
             Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
+                .onFocusChanged { focused = it.isFocused }
                 // The tree is driven from here too: the user types, then walks the matches.
                 .onPreviewKeyEvent { state.navigate(it) }
                 .testTag(SEARCH_TAG),
-        textStyle = ManagerType.small.copy(color = colors.text),
+        textStyle = textStyle.copy(color = look.text),
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(colors.accent),
         decorator = { field ->
             val empty = state.search.text.isEmpty()
-            FieldBox(fill = colors.fill, padding = SearchPadding) {
-                Row(horizontalArrangement = Arrangement.spacedBy(SearchGap), verticalAlignment = Alignment.CenterVertically) {
-                    SearchIcon(colors.muted)
-                    Box(Modifier.weight(1f)) {
-                        if (empty) Label("Search stories and tags", style = ManagerType.small, color = colors.ghost)
-                        field()
-                    }
-                    if (!empty) ClearSearch(colors.tertiary, state.search::clearText)
+            val shape = RoundedCornerShape(look.corner)
+            val ring = look.focus?.takeIf { focused }
+            Row(
+                Modifier
+                    .height(look.height)
+                    .clip(shape)
+                    .background(look.fill)
+                    .border(if (ring != null) FocusRing else Hairline, ring ?: look.border, shape)
+                    .padding(horizontal = SearchPadding),
+                Arrangement.spacedBy(SearchGap),
+                Alignment.CenterVertically,
+            ) {
+                if (!look.iconAtEnd) SearchIcon(look.icon)
+                Box(Modifier.weight(1f)) {
+                    if (empty) Label("Search stories and tags", style = textStyle, color = look.placeholder)
+                    field()
+                }
+                if (!empty) {
+                    ClearSearch(colors.tertiary, state.search::clearText)
+                } else {
+                    look.shortcut?.let { KeyHint(it, look) }
+                    if (look.iconAtEnd) SearchIcon(look.icon)
                 }
             }
         },
@@ -131,6 +157,26 @@ private fun SearchIcon(color: Color) {
         val from = size.width * (LENS_AT + LENS * DIAGONAL)
         drawLine(color, Offset(from, from), Offset(size.width * HANDLE_END, size.height * HANDLE_END), stroke.width, StrokeCap.Round)
     }
+}
+
+/** The key that goes to the search field, written in a small box at its end. */
+@Composable
+private fun KeyHint(
+    key: String,
+    look: SearchLook,
+) {
+    val shape = RoundedCornerShape(KeyHintCorner)
+    Label(
+        key,
+        Modifier
+            .clip(shape)
+            .background(look.fill)
+            .border(Hairline, look.border, shape)
+            .padding(horizontal = KeyHintPadding, vertical = KeyHintPaddingY)
+            .clearAndSetSemantics {},
+        ManagerType.code.copy(fontSize = KeyHintText, lineHeight = KeyHintLine),
+        look.placeholder,
+    )
 }
 
 /** The cross at the end of the search field that empties it. */
@@ -257,6 +303,12 @@ private fun ManagerState.foldOn(event: KeyEvent): Boolean {
 }
 
 private val SidebarGap = 10.dp
+private val FocusRing = 2.dp
+private val KeyHintCorner = 4.dp
+private val KeyHintPadding = 5.dp
+private val KeyHintPaddingY = 2.dp
+private val KeyHintText = 10.5.sp
+private val KeyHintLine = 13.sp
 private val SearchPadding = 10.dp
 private val SearchGap = 8.dp
 private val IconSize = 16.dp

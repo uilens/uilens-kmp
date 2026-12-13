@@ -123,7 +123,7 @@ internal fun ControlsPanel(
     val controls = remember(args) { ControlsState(args) }
     Column(modifier.background(colors.chrome).testTag(CONTROLS_TAG)) {
         PanelHeader(title) {
-            if (controls.changed) OutlinedButton("Reset all", Modifier.testTag(RESET_ALL_TAG), controls::resetAll)
+            if (controls.changed) PanelButton("Reset all", Modifier.testTag(RESET_ALL_TAG), controls::resetAll)
         }
         if (args.all.isEmpty()) Label("This story has no args.", Modifier.padding(Inset), color = colors.muted)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(Inset), Arrangement.spacedBy(ArgGap)) {

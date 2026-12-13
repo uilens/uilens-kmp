@@ -13,6 +13,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.uilens.kmp.manager.Manager
+import io.github.uilens.kmp.manager.ManagerLook
 import io.github.uilens.kmp.manager.ManagerState
 import io.github.uilens.kmp.manager.ManagerStore
 import io.github.uilens.kmp.manager.TestAdapter
@@ -46,7 +47,7 @@ public fun main(arguments: Array<String>) {
     var complete = true
     // The exit is made below, where a walk that failed can give its own code.
     application(exitProcessOnExit = false) {
-        Window(onCloseRequest = ::exitApplication, state = rememberWindowState(size = WindowSize), title = "UILens KMP") {
+        Window(onCloseRequest = ::exitApplication, state = rememberWindowState(size = WindowSize), title = "UILens") {
             val buttons = remember(window) { window.drawUnderTitleBar() }
             Catalog(registry, store, buttons, tests) { state, host ->
                 if (walk) {
@@ -88,7 +89,8 @@ internal fun Catalog(
 ) {
     val host = rememberStoryHostState(registry)
     val state = remember(registry, store) { ManagerState(registry.index(), store, ::warn) }
-    Manager(state, host, windowButtons = windowButtons, tests = tests, loadImage = ::loadImage)
+    val look = remember { systemLook(System.getProperty("os.name").orEmpty(), System.getProperty(LOOK_PROPERTY)) }
+    Manager(state, host, windowButtons = windowButtons, tests = tests, loadImage = ::loadImage, look = look)
     LaunchedEffect(state, host) { onOpen(state, host) }
 }
 
@@ -106,6 +108,22 @@ private fun ComposeWindow.drawUnderTitleBar(): Dp {
     rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
     rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
     return WindowButtons
+}
+
+/**
+ * The look of the system named [osName], or the one [chosen] names (`macos`, `windows`, `linux`
+ * or `web`, as the system property `uilens.look` gives it) to see another look on this machine.
+ */
+internal fun systemLook(
+    osName: String,
+    chosen: String? = null,
+): ManagerLook {
+    chosen?.let { name -> ManagerLook.entries.firstOrNull { it.name.equals(name, ignoreCase = true) } }?.let { return it }
+    return when {
+        osName.startsWith("Mac") -> ManagerLook.MacOS
+        osName.startsWith("Windows") -> ManagerLook.Windows
+        else -> ManagerLook.Linux
+    }
 }
 
 /** The adapter on the setup the plugin wrote; none, with a warning, when it cannot be read. */
@@ -138,3 +156,4 @@ private fun warn(message: String) {
 private val WindowSize = DpSize(1320.dp, 860.dp)
 private val WindowButtons = 20.dp
 private const val MAX_ARGUMENTS = 3
+private const val LOOK_PROPERTY = "uilens.look"
