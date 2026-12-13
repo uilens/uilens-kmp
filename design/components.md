@@ -14,7 +14,7 @@ In Figma the controls are drawn one by one, in every state, on two sheets: [ligh
 | --- | --- | --- | --- |
 | Sidebar | 280 | `chrome` | window buttons (macOS), heading, search field, tags, tree |
 | Story column | the rest | `editor` | story header, hairline, canvas toolbar, hairline, canvas, hairline, actions panel, hairline, status line |
-| Controls panel | 300 | `chrome` | header, hairline, the args |
+| Controls panel | 300 | `chrome` | header, hairline, the args; with tests, the header holds the tabs "Controls" and "Tests" (see [Tests panel](#tests-panel)) |
 
 The design draws the window with a corner of 26 and the three window buttons (12 each, gap 8) in a row 20 high at the top of the sidebar. On macOS the app draws its content under a transparent title bar, the buttons are the system's, and `Manager(windowButtons = 20.dp)` keeps that row free. Elsewhere the row is not there.
 
@@ -51,13 +51,15 @@ Padding 12, gap 10 between its parts.
 1. **Background.** Four swatches of 22, corner 6, gap 4, outline `border`: Light (white), Dark (`1C1C1E`), Checkerboard (the tiles), Custom (a rainbow). The picked one has an outline of 2 in `accent`. With Custom picked, a field 96 wide follows with the colour as `#RRGGBB`; text that is not a colour stays in the field and "Not a colour" is written after it in `caption`, `error`, and the canvas keeps the last colour.
 2. **Grid.** A chip "Grid", on or off, and a select 64 wide with the step: 4, 8, 10, 16, 20, 24, 32 or 40. The select is there whether the grid is on or not.
 3. **Position.** Five cells of 24, corner 6, gap 4: centre, left, right, top, bottom. Each is filled with `fill` and has a dot of 6 in `muted` where the story would sit. Picked: fill `selection`, dot `accent`.
-4. **Zoom.** Three outlined buttons with a gap of 4: "−", the zoom in percent, "+". The middle one puts the zoom back to 100 %. Levels: 25, 50, 75, 100, 125, 150, 200, 300, 400.
+4. **Zoom.** Three outlined buttons with a gap of 4: "−", the zoom in percent, "+". The middle one puts the zoom back to 100 %. Levels: 25, 50, 75, 100, 125, 150, 200, 300, 400. For a screen (a story with a viewport) two chips follow, "Fit" and "1:1 px", and the viewport in `caption`, `muted`, as `390×844 @3x`. A screen opens at Fit; the middle button then reads "100%" and puts the zoom to 100 %. 100 % is one dp of the screen on one dp of the catalog; "1:1 px" is one pixel of the screen on one pixel of the display, whose percent depends on the display (150 % for a 3x screen on a 2x display).
 
 ## Canvas
 
 `Canvas.kt`
 
 Fills the story column between the toolbar and the actions panel. The background is the picked one edge to edge; the grid, when on, is drawn over it in lines of 1 at the step times the zoom. The story sits where the position says and is drawn at the zoom.
+
+A screen is laid out at its viewport's size and density and drawn at one scale, inset 16 from the canvas, where the position says. The grid is drawn over the screen only, at the step in dp of the screen. A screen larger than the canvas scrolls on both axes, without a visible bar.
 
 ## Actions panel
 
@@ -78,6 +80,16 @@ Fills the story column between the toolbar and the actions panel. The background
 300 wide, on `chrome`. A header of 40 with "Controls" in `callout` and, while any arg differs from its default or has an input error, an outlined button "Reset all". The args follow with a padding of 12 and a gap of 14 between them, and scroll.
 
 One arg: a row 24 high with the name in `callout` and, while the arg differs from its default or has an input error, an outlined button "Reset". The control sits 6 below it. Reset clears only this field's edits and error. Reset all clears them for every field. What an arg refused is written under its control in `caption`, `error`. A story without args: "This story has no args." in `body`, `muted`, padding 12.
+
+## Tests panel
+
+`TestsPanel.kt`, `TestsState.kt`, `SideTab.kt`, `TestStatusMark.kt`
+
+Takes the place of the controls panel, 300 wide on `chrome`, when the catalog has tests (`uilensRun` on a project with JVM tests). The header of 40 holds the tabs: "Controls" and "Tests" in `callout`, padding 3 / 8, corner 6, gap 4; the picked tab has the fill `fillChip` and `text`, the other is `muted`. On "Tests" the header ends with "Cancel" during a run and "Reload" otherwise.
+
+- **Toolbar.** Padding 8, gap 4: an outlined button "Run story (n)" with the number of tests about the story on show, "Run all", and a chip "This story" that lists only those tests. A problem (the tests did not compile, the JVM did not start or ended early) is written under it in `small`, `error`.
+- **Tree.** Rows of 28, corner 6, padding 8 at the sides, gap 6, 14 further in for each level, as the sidebar's. A group (a class, a parameterized test) has a chevron that folds it and its name in `callout`; a test its name in `body`. At the right the time of the last run in `caption`, `muted`, and the status mark: a glyph 14 wide in `smallStrong` — ○ not run, ◷ queued, ▶ running, ✓ passed, ✕ failed, ⊘ skipped, ■ cancelled — in `ok` for passed, `error` for failed, `accentInk` for queued and running, `muted` otherwise. A group shows the worst status under it. Selected: fill `selection`. The keyboard: the arrows move, Left and Right fold and unfold, Enter runs; a double click runs.
+- **Details.** Under a hairline, 320 high, padding 12, gap 6, scrolls. The mark and the status word in `callout` in the status colour, and at the right "Run" or "Rerun" for exactly this test or group; the name in `callout`; the class and method in `caption`, `muted`; "Took 1.2 s" in `small`, `muted`, or for a group how many passed, failed and were skipped; the message of a failure in `small`, `error`; the images of a screenshot check (Expected, Actual, Diff), each 96 high, corner 6, outline `border`, on `editor`, with its role in `caption`, `muted`; then the trace in `code`, `muted`. Nothing selected: "Select a test to see how it ran." in `body`, `muted`.
 
 ### Outlined button
 

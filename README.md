@@ -6,7 +6,7 @@ UILens KMP shows UI components and whole pages in isolation from business logic,
 
 ## Status
 
-Early stage. The Gradle build is in place and `uilens-core` defines the story model and the index, `uilens-runtime` the Kotlin DSL that declares stories and the host that renders one, `uilens-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; a desktop app browses them: a tree of the stories, search, a tag filter, the picked story on a canvas with a choice of background, a grid, position and zoom, a controls panel that changes the story's properties while it runs, an actions panel that lists the callbacks the story called, and a status line with the time a changed property took to show. The app runs under Compose Hot Reload, so a change in a story's code shows without a restart. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
+Early stage. The Gradle build is in place and `uilens-core` defines the story model and the index, `uilens-runtime` the Kotlin DSL that declares stories and the host that renders one, `uilens-ksp` finds the stories at build time, and a Gradle plugin wires them into a project; a desktop app browses them: a tree of the stories, search, a tag filter, the picked story on a canvas with a choice of background, a grid, position and zoom, a controls panel that changes the story's properties while it runs, an actions panel that lists the callbacks the story called, a Tests panel that runs the project's own tests, and a status line with the time a changed property took to show. The app runs under Compose Hot Reload, so a change in a story's code shows without a restart. [research.md](research.md) is the technical report: how Storybook, Widgetbook and JetBrains Storytale are built, a proposed architecture, stack options, risks and an MVP plan. The plan is tracked as tasks in [plan/](plan/README.md).
 
 ## Use it in a project
 
@@ -49,6 +49,32 @@ object PrimaryButtonStories : Meta() {
 - the Gradle wrapper (`./gradlew`) in the root of the build, which it runs to compile the change.
 
 Without a JetBrains Runtime the catalog opens all the same: `uilensRun` says why there is no hot reload, and a change shows after a restart. `-Puilens.hotReload=false` asks for that plain run. `compose.reload.build.continuous=false` keeps hot reload and waits for the `reload` task instead of following each saved file.
+
+### Screens
+
+A story of a whole screen gives its viewport: the size in dp and the pixel ratio of the device it is designed for.
+
+```kotlin
+@UILensStories(title = "Design System/Screens/Contacts")
+object ContactsScreenStories : Meta(viewport = Viewport(width = 390, height = 844, density = 3f)) {
+    val Default by story { ContactsScreen(/* … */) }
+}
+```
+
+The catalog lays such a story out once at that size and density, with a font scale of 1, and only then draws it at the zoom, at one scale on both axes. No zoom or window size changes its line breaks, its breakpoints or the size of a screenshot of it; a click lands where it is drawn, and the canvas scrolls when the screen is larger than it. The toolbar has Fit, the whole screen in the canvas; a percent, where 100 % is one dp of the screen on one dp of the catalog (logical 1:1); and 1:1 px, one pixel of the screen on one pixel of the display, which on a Retina display at 2x is 150 % for a 3x screen. A story without a viewport is a component and is shown as before. A popup of a screen is a layer of the window: it opens at its anchor at every zoom and is drawn at the screen's own density, so it matches the screen in size at 1:1 px only.
+
+`renderStory` renders a screen story off screen at its viewport, and `checkStoryScreenshot` compares it with a golden in `goldens/<os>/`, writing the actual image and a diff on a mismatch; a golden is written only when the test runs with `uilens.record=true`.
+
+### Tests
+
+`uilensRun` shows a Tests panel next to the controls when the project has JVM tests. It runs them with their own engine, the JUnit Platform in a separate JVM, so the same tests run from the IDE, from `./gradlew jvmTest` and from the catalog, and the panel shows the engine's own events: the tree of classes and tests, a status for each (not run, queued, running, passed, failed, skipped, cancelled, each with its own mark), the time, the failure and its trace, and for a screenshot check the golden, the actual image and the diff. A test tied to a story with `@StoryTest("design-system/button--default")`, or one in a class tied so, is listed under that story; "Run story" runs those, "Run all" runs everything, and Run on a selected test runs exactly that one, a single invocation of a parameterized test included. Enter or a double click runs the selected row. Before a run the tests are compiled again with the project's wrapper; Cancel stops the run and its JVM. JUnit 4 tests, which Compose UI tests of a multiplatform project are, run on the Vintage engine, which JUnit 6 deprecates.
+
+To drive the panel on the sample's real tests (a run of a group, then a rerun of the one test that failed, in both themes), write the sample's test setup and give it to the desktop module's tests; the screenshots land in `uilens-desktop/build/uilens/live`:
+
+```sh
+./gradlew -p samples/design-system uilensTestSetup
+./gradlew :uilens-desktop:test --tests '*LiveTestsPanelTest' -Puilens.liveSetup=$PWD/samples/design-system/build/uilens/tests.json
+```
 
 ### Render time
 
